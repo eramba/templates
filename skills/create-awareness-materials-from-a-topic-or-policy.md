@@ -1,8 +1,8 @@
 ---
 author: "Esteban"
-version: "1.1"
+version: "1.2"
 modules:
-  - "Awareness Program"
+  - "Awareness Programs"
 use_cases:
   - awareness programs
 ---

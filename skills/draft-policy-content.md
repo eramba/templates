@@ -1,8 +1,8 @@
 ---
 author: "AI Assistant"
-version: "1.7"
+version: "1.8"
 modules:
-  - "Policy Management"
+  - "Policies"
 use_cases:
   - compliance
   - risk

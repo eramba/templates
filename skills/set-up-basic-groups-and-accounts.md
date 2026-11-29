@@ -1,8 +1,9 @@
 ---
 author: "Esteban"
-version: "1.3"
+version: "1.4"
 modules:
-  - "Access Management"
+  - "Groups"
+  - "Users"
 use_cases:
   - compliance
   - risk

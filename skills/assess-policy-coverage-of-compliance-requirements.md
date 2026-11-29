@@ -1,8 +1,8 @@
 ---
 author: "me"
-version: "1.0"
+version: "1.1"
 modules:
-  - "Policy"
+  - "Policies"
 use_cases:
   - compliance
 ---
