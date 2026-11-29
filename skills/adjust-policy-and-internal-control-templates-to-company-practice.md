@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.0"
+version: "1.1"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -65,12 +65,32 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - Find related internal controls through the policy's direct control relationship when one exists; otherwise use the controls that share at least one Compliance Analysis item with the policy.
 - For the policy and each control, collect the linked Compliance Analysis items: package, item ID, item name, item description, and item additional information. Use them only to explain why a statement matters. Do not assess coverage here.
 - Decide whether a record was already adjusted only from its comments: it was adjusted if it has a "Template adjustment record (step 1)" comment. If it has one, show its date and ask whether to review the record again. Do not infer that a record was modified from dynamic statuses: their names differ between Eramba instances, a status missing from the section configuration says nothing about the record, and "Created from Template" shows only where the record came from, not whether it was changed. Never state a record's status unless you read it from that record.
-- Build the session plan yourself: group the policy chapters and their related controls by theme, so each session covers one theme and takes about 30–45 minutes. Review each theme's policy statements and its controls together.
+## 2. Introduce the exercise and narrow the policy
+
+Template policies are multi-framework and contain conditional sections. Remove everything that does not apply before reviewing anything, so the user is never asked about statements that will be deleted anyway.
+
+Put a short introduction at the start of the first question's `message` (or, without `ask_user`, before the first question in the same reply): in at most 2 plain sentences, say that you will first remove the parts of the policy that don't apply, then ask how the company works and rewrite the policy to match, and that nothing is saved until they approve the final result.
+
+### 2.1 Frameworks
+
+- Read the framework tags on every statement (for example `[ISO 27001, Req 5.3]`, `[PCI-DSS, Req 12.1.1]`, `[SOC2, Req CC1.1]`) and build the list of frameworks the policy references, with the number of statements tagged with each.
+- Check which compliance packages are installed in Eramba (Compliance Analysis package names) and match them to those frameworks.
+- Ask one question with multiple selection: "This policy covers several security standards and laws. Which ones does your company need to follow?" List each framework once, in plain words where helpful (for example "PCI DSS (card payments)", "NIS2 (EU law for essential and important services)"), mark the ones already loaded in Eramba as "already loaded in Eramba", and include "Not sure". If the user answers "Not sure", keep only the frameworks loaded in Eramba and say so in one sentence.
+- Keep a statement if at least one of its tags belongs to a selected framework, or if it is marked as applying to all frameworks. Remove every other statement without asking about it.
+- Treat a removal at this stage as a scope decision, not a weakness: record it once in the gap record as `[OUT OF SCOPE] frameworks not selected: <list>; statements removed: <references>`, not one line per statement.
+
+### 2.2 Conditional sections
+
+- Find every section or statement whose text limits when it applies (for example "This section applies where the company stores, processes, or transmits payment card data" or "applies where the company is a PCI DSS service provider").
+- After the framework question, ask one plain yes/no question per distinct condition, in plain words, with "Not sure" as a choice. Example: "Does your company store, process or send customers' card numbers (for example card payments taken by phone or on your own website)? Yes / No / Not sure". Ask dependent conditions only when the parent answer is Yes.
+- If the answer is No, remove the whole section without asking about its statements and record it once as `[NOT RELEVANT] <section>: <condition> does not apply`. If "Not sure", keep the section, record the condition as open, and ask about it again at the end of the session.
+- Skip conditions whose sections were already removed by the framework selection.
+
+### 2.3 Plan
+
+- Only after narrowing, build the session plan: group the remaining chapters and their related controls by theme, so each session covers one theme and takes about 30–45 minutes. Review each theme's policy statements and its controls together.
 - Name every theme in everyday words that describe what people do, never with GRC terms. Write "How you find and deal with security risks", not "Risk assessment and treatment"; "Who is in charge of security", not "Leadership and governance"; "Who gets access and when it is removed", not "Identity and access management".
-
-## 2. Introduce the exercise
-
-Put the introduction at the start of the `message` of the first question (or, without `ask_user`, before the first question in the same reply). In at most 3 short sentences, in plain language: what you will do together ("I'll ask how your company handles each topic and rewrite the policy to match"), the plan as numbered lines of themes with an estimated duration per theme, and that nothing is saved until they approve the final result. Do not ask how they want to proceed. Then ask the first question of the first theme.
+- Show the result in plain words: how many statements were removed and why (one line), then the plan as numbered lines with an estimated duration per theme. Do not ask how they want to proceed; continue straight to the first question of the first theme.
 
 ## 3. Capture organizational facts once
 
@@ -78,6 +98,7 @@ At the start of the first theme, collect the general facts the policy and its co
 
 Coverage of the policy, in this order:
 
+0) The company's name as it should appear in the policy, unless already known from Eramba or earlier answers.
 1) "Should this policy apply to the whole company?" Choices: "Yes, everyone and everything" / "Only some parts" / "Not sure". If "Yes" or "Not sure", record the whole company and move on (note "Not sure" as open).
 2) Only if "Only some parts": "Which parts does it cover?" with examples such as "the Madrid office", "the IT team", "our online shop".
 3) Only if "Only some parts": "Is anything clearly left out?" Choices: "No" / "Yes" (then ask what).
@@ -90,6 +111,8 @@ Other facts, each asked only when the policy or its controls need it, one questi
 - How often: "How often does <activity> happen?" with choices such as "Daily" / "Weekly" / "Monthly" / "Every few months" / "Once a year" / "Only when needed" / "Not sure".
 
 Reuse every answer throughout the session. Keep a facts ledger and show it back in plain words at the end of the first theme.
+
+Placeholders: template text contains placeholders in double braces, such as `{{COMPANY_NAME}}`, `{{TOP_MANAGEMENT}}`, `{{SECURITY_MANAGER}}`, or `{{..._REVIEW_FREQUENCY}}`. Replace each one with the value from the facts ledger everywhere it appears, in the policy and in control descriptions. When a placeholder has no value yet, ask for it the first time a statement that uses it comes up, as a plain question (for example "Who has the final say on security decisions?" for `{{TOP_MANAGEMENT}}`), never by showing the placeholder name. Name roles, not people, in the text (for example "Security Coordinator (Support Team)"); if the user gives a person's name, ask for or propose a role title. No placeholder may remain in the text saved to Eramba; if one is still unknown at the end, list it as open and ask before saving.
 
 ## 4. Review the policy
 
@@ -135,7 +158,7 @@ Use this exact structure so step 2 can parse it:
     Record: <Policy|Internal Control> <ID> <name>
     Facts: scope=<...>; technology=<...>; group=<...>; frequency=<...>
     Items:
-    - [GAP|WEAKENED|REMOVED|NOT RELEVANT|STRUCTURE] <item reference> | requirement IDs: <IDs or "none linked"> | reported: <what the user said> | intended: <yes/no/unknown>
+    - [GAP|WEAKENED|REMOVED|NOT RELEVANT|OUT OF SCOPE|STRUCTURE] <item reference> | requirement IDs: <IDs or "none linked"> | reported: <what the user said> | intended: <yes/no/unknown>
 
 Use one line per item. Write "No gaps recorded" when there are none.
 
