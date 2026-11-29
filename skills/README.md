@@ -6,12 +6,12 @@ Each skill file must begin with YAML metadata, followed by separate copyable Tit
 
 ~~~markdown
 ---
-author: "Name of author or authors"
+author: "github-login"
 version: "1.0"
 modules:
   - "Relevant Eramba module"
 use_cases:
-  - compliance
+  - "Compliance Management"
 ---
 
 # Title
@@ -35,7 +35,7 @@ Complete skill instructions in Markdown.
 
 ## Metadata rules
 
-- `author`: Required. Name the person, team, or assistant that authored the skill. List multiple authors when appropriate; do not guess.
+- `author`: Required. The GitHub login of the account that opens the pull request adding or changing the skill. For several authors, separate logins with commas. On every pull request, the check requires the pull request author's login in `author` for each skill it adds or changes.
 - `version`: Required. Start a new skill at `1.0`. Increase the version when revising that skill, keeping its existing filename.
 - `modules`: Optional. Include one or more values from **Allowed modules** below, spelled exactly as listed. Omit this field when no module applies.
 - `use_cases`: Required. Include one or more values from **Allowed use cases** below, spelled exactly as listed.
@@ -46,12 +46,15 @@ Keep each skill self-contained in a single file. Do not add a separate instructi
 
 ## Allowed use cases
 
-- `compliance`
-- `risk`
-- `incident`
-- `online assessments`
-- `awareness programs`
-- `data privacy`
+Each skill has one or more of these.
+
+- `Compliance Management`
+- `Risk Management`
+- `Awareness Management`
+- `Incident Management`
+- `Online Assessments`
+- `Account Reviews`
+- `Data Privacy`
 
 ## Allowed modules
 
@@ -98,4 +101,4 @@ Skills ship to every Eramba instance by default. Do not name real companies, org
 
 ## Validation
 
-A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, `use_cases` or `modules` contain a value not listed above, `version` is malformed, a required section or fence is missing, or the filename does not match the Title. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.
+A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, a changed skill's `author` does not include the pull request author's GitHub login, `use_cases` or `modules` contain a value not listed above, `version` is malformed, a required section or fence is missing, or the filename does not match the Title. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.

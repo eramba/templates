@@ -1,11 +1,11 @@
 ---
-author: "Esteban and Codex"
+author: "kisero"
 version: "1.4"
 modules:
   - "Internal Controls"
   - "Policies"
 use_cases:
-  - compliance
+  - "Compliance Management"
 ---
 
 # Title

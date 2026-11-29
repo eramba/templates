@@ -1,12 +1,12 @@
 ---
-author: "Esteban"
+author: "kisero"
 version: "1.2"
 modules:
   - "Asset Risks"
   - "Third Party Risks"
   - "Business Risks"
 use_cases:
-  - risk
+  - "Risk Management"
 ---
 
 # Title

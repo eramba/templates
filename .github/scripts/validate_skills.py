@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Validate skills/*.md against the rules in skills/README.md.
 
+On pull requests, set PR_AUTHOR (GitHub login) and CHANGED_FILES
+(newline-separated paths) to require the PR author in `author` of each
+added or changed skill.
+
 Allowed use cases and modules are read from the README's
 "## Allowed use cases" and "## Allowed modules" lists, so the README
 is the single source of truth. Standard library only.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -48,7 +53,10 @@ def slug(title):
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") + ".md"
 
 
-def check(path, use_cases, modules):
+LOGIN = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})"
+
+
+def check(path, use_cases, modules, pr_author=None):
     errs = []
     text = path.read_text(encoding="utf-8")
     fm, err = parse_front_matter(text)
@@ -58,6 +66,13 @@ def check(path, use_cases, modules):
     for k in ("author", "version", "use_cases"):
         if k not in fm or fm[k] in ("", []):
             errs.append(f"required field '{k}' missing or empty")
+    author = fm.get("author")
+    if isinstance(author, str) and author:
+        logins = [a.strip() for a in author.split(",")]
+        if not all(re.fullmatch(LOGIN, a) for a in logins):
+            errs.append(f"author '{author}' must be GitHub login(s), comma-separated")
+        elif pr_author and pr_author.lower() not in (a.lower() for a in logins):
+            errs.append(f"author must include the pull request author '{pr_author}'")
     if isinstance(fm.get("version"), str) and not re.fullmatch(r"\d+\.\d+", fm["version"]):
         errs.append(f"version '{fm['version']}' must be MAJOR.MINOR, e.g. 1.0")
     for k, allowed in (("use_cases", use_cases), ("modules", modules)):
@@ -93,9 +108,11 @@ def main():
     rt = README.read_text(encoding="utf-8")
     use_cases, modules = readme_list(rt, "Allowed use cases"), readme_list(rt, "Allowed modules")
     files = sorted(p for p in SKILLS.glob("*.md") if p.name != "README.md")
+    pr_author = os.environ.get("PR_AUTHOR", "").strip() or None
+    changed = {Path(c).name for c in os.environ.get("CHANGED_FILES", "").split() if c.startswith("skills/")}
     failed = 0
     for p in files:
-        errs = check(p, use_cases, modules)
+        errs = check(p, use_cases, modules, pr_author if p.name in changed else None)
         if errs:
             failed += 1
             for e in errs:

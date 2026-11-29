@@ -1,16 +1,17 @@
 ---
-author: "Esteban"
+author: "kisero"
 version: "1.4"
 modules:
   - "Groups"
   - "Users"
 use_cases:
-  - compliance
-  - risk
-  - incident
-  - online assessments
-  - awareness programs
-  - data privacy
+  - "Compliance Management"
+  - "Risk Management"
+  - "Awareness Management"
+  - "Incident Management"
+  - "Online Assessments"
+  - "Account Reviews"
+  - "Data Privacy"
 ---
 
 # Title

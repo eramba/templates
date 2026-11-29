@@ -1,12 +1,13 @@
 ---
-author: "AI Assistant"
-version: "1.8"
+author: "kisero"
+version: "2.0"
 modules:
   - "Policies"
 use_cases:
-  - compliance
-  - risk
-  - data privacy
+  - "Compliance Management"
+  - "Risk Management"
+  - "Data Privacy"
+  - "Awareness Management"
 ---
 
 # Title
@@ -18,7 +19,7 @@ Draft Policy Content
 ## Description
 
 ```text
-Use when a user wants to draft a policy from compliance requirements or a general topic. Develop and review the policy content, confirm its title, description, type, and version, then pass the approved draft to Create in eramba a Previously Drafted Policy.
+Use when a user wants to draft a policy from compliance requirements or a general topic and create it in Eramba. Develop and review the policy content, confirm its attributes, then create the policy in the Policies module.
 ```
 
 ## Skill
@@ -28,9 +29,9 @@ Use when a user wants to draft a policy from compliance requirements or a genera
 
 ## Purpose and boundaries
 
-Help the user draft a policy’s title, description, and content. This skill drafts and refines the material; it does not create or edit a policy in Eramba.
+Help the user draft a policy’s title, description, and content, then create the approved policy in Eramba. This skill does not edit existing policies.
 
-When the policy draft and its attributes are confirmed, pass them to the skill **Create in eramba a Previously Drafted Policy**. Do not claim the policy has been created.
+Do not claim a policy has been created unless Eramba confirms it.
 
 Follow the phases below in order. Do not skip a phase or consider it complete until its exit condition is met. Keep the required document structure as internal drafting guidance: do not explain it to the user or display it as a template or checklist.
 
@@ -97,26 +98,36 @@ If the required display_policy skill is unavailable, show the draft in the conve
 
 **Phase 1 exit condition:** The user or you has determined that the policy content is ready to proceed, after checking that it reflects the organization’s context and remains within the defined topic and source-path rules.
 
-## Phase 2: Confirm policy attributes and hand off for creation
+## Phase 2: Confirm policy attributes
 
-After Phase 1 is complete, confirm all four attributes below with the user:
+After Phase 1 is complete, confirm these four attributes with the user:
 
 - **Title**
-- **Description**
-- **Policy Type:** Policy, Standard, or Procedure
+- **Description:** A concise summary of the approved content.
+- **Document type:** One of the policy document types configured in Eramba that best fits the content, for example Policy, Standard, or Procedure.
 - **Version:** For example, `1`
 
 Suggest values based on the approved content, but do not treat a suggestion as confirmation. Ask the user to confirm or correct any values not already explicitly confirmed. Do not infer confirmation from silence.
 
-Once all four attributes are confirmed, pass the following to **Create in eramba a Previously Drafted Policy**:
+Then determine the remaining fields from the Eramba configuration. Do not ask the user about fields you can determine confidently:
 
-- Confirmed title
-- Confirmed description
-- Confirmed policy type
-- Confirmed version
-- Complete approved policy content
+- **GRC Contact:** The Security or GRC group configured in Eramba. If no such group exists or you cannot identify it, mark it as needing the user’s input.
+- **Reviewer:** An Eramba group with a clear connection to the policy’s subject. If no group has an obvious connection, mark it as needing the user’s input.
+- **Next review date:** Follow the review period configured in the Policies module, including any enforced period. If no period is configured, use one year from today.
+- **Policy portal visibility:** Private, so the policy is not public on the policy portal.
+- **Content:** The complete approved content from Phase 1, unchanged.
 
-Do not invoke the creation skill before all four attributes are confirmed. Do not create the policy yourself.
+If the user asked for several policies, prepare each one with the same rules and keep each policy’s fields and content together under its name.
 
-**Phase 2 exit condition:** All four attributes and the complete approved content have been passed to **Create in eramba a Previously Drafted Policy**. The drafting skill’s work is then complete.
+**Phase 2 exit condition:** The four attributes are confirmed for every policy, and every remaining field has a value or is marked as needing the user’s input.
+
+## Phase 3: Create the policies in Eramba
+
+If any field is marked as needing input, list only those fields by policy name in one brief question. Do not ask the user to revalidate other fields. If nothing is uncertain, skip the question.
+
+Create the policies in the Policies module using the prepared values, in bulk when the available Eramba workflow supports it. Do not request another confirmation before creating them. If a required field is still unresolved for a policy, wait for the user’s answer before creating that policy, and create the others whose fields are complete.
+
+If Eramba rejects a value or a policy cannot be created, report the issue and ask only for the information needed to resolve it.
+
+**Phase 3 exit condition:** Eramba confirms which policies were created. Tell the user which were created and which, if any, could not be created.
 ```
