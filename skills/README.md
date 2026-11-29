@@ -12,9 +12,11 @@ modules:
   - "Policies"
 use_cases:
   - "Compliance Management"
-tested_on: "2026-11-29"
-tested_model: "model-name"
-tested_tokens: 794952
+tests:
+  - date: "2026-11-29"
+    version: "1.0"
+    model: "model-name"
+    tokens: 794952
 ---
 
 # Title
@@ -42,7 +44,7 @@ Complete skill instructions in Markdown.
 - `version`: Required. Start a new skill at `1.0`. Increase the version when revising that skill, keeping its existing filename.
 - `modules`: Optional. Include one or more values from **Allowed modules** below, spelled exactly as listed. Omit this field when no module applies.
 - `use_cases`: Required. Include one or more values from **Allowed use cases** below, spelled exactly as listed.
-- `tested_on`, `tested_model`, `tested_tokens`: Optional, but give all three or none. They record the latest successful test of the skill at its current version: the date (`YYYY-MM-DD`, not in the future), the model used, and the total tokens the test consumed as a whole number without separators. Replace them when you re-test.
+- `tests`: Optional. A history of successful tests, oldest first. Add a new entry at the end each time you test; never edit or remove earlier entries. Each entry needs all four keys: `date` (`YYYY-MM-DD`, not in the future), `version` (the skill version tested, not higher than the current `version`), `model` (the model used), and `tokens` (total tokens the test consumed, a whole number without separators). Adding a test entry does not require a version bump.
 
 The `## Skill` section contains the full instructions. Write those instructions in Markdown syntax, which Eramba displays as plain text because its Instructions field does not support rich-text formatting. Wrap the Title and Description values in fenced `text` code blocks and the full Instructions value in a fenced `markdown` code block. GitHub displays a copy button for each field; copying a block copies only its contents, without the fence. Do not include the YAML metadata in the Eramba Instructions field.
 
@@ -92,4 +94,4 @@ Skills ship to every Eramba instance by default. Do not name real companies, org
 
 ## Validation
 
-A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, a changed skill's `author` does not include the pull request author's GitHub login, `use_cases` or `modules` contain a value not listed above, `version` is malformed, the test fields are incomplete or malformed, a required section or fence is missing, or the filename does not match the Title. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.
+A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, a changed skill's `author` does not include the pull request author's GitHub login, `use_cases` or `modules` contain a value not listed above, `version` is malformed, a `tests` entry is incomplete, malformed, or out of date order, a required section or fence is missing, or the filename does not match the Title. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.
