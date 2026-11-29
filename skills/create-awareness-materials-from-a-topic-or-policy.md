@@ -1,8 +1,6 @@
 ---
 author: "kisero"
 version: "1.2"
-modules:
-  - "Awareness Programs"
 use_cases:
   - "Awareness Management"
 ---

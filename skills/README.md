@@ -9,7 +9,7 @@ Each skill file must begin with YAML metadata, followed by separate copyable Tit
 author: "github-login"
 version: "1.0"
 modules:
-  - "Relevant Eramba module"
+  - "Policies"
 use_cases:
   - "Compliance Management"
 ---
@@ -58,37 +58,24 @@ Each skill has one or more of these.
 
 ## Allowed modules
 
-Module names match the section titles in the Eramba menu. To add a module, add it to this list in the same pull request.
+Each skill can optionally have one or more of these. To add a module, add it to this list in the same pull request.
 
-- `Program Scopes`
-- `Program Issues`
-- `Goals`
-- `Team Roles`
-- `Business Units`
+- `Policies`
+- `Internal Controls`
+- `Incident Management`
+- `Asset Management`
+- `Project Management`
+- `System Settings`
+- `Risk Exceptions`
+- `Compliance Exceptions`
+- `Policy Exceptions`
 - `Liabilities`
 - `Third Parties`
-- `Assets`
-- `Data Flows`
-- `Internal Controls`
-- `Policies`
-- `Policy Exceptions`
-- `Continuity Plans`
-- `Support Contracts`
-- `Asset Risks`
-- `Third Party Risks`
-- `Business Risks`
-- `Risk Exceptions`
-- `Compliance Packages`
-- `Compliance Analysis`
-- `Compliance Exceptions`
-- `External Audit Findings`
-- `Project Management`
-- `Security Incidents`
-- `Online Assessments`
-- `Awareness Programs`
-- `Account Reviews`
-- `Users`
-- `Groups`
+- `Business Units`
+- `Scope`
+- `Goals`
+- `Team Roles`
+- `Program Issues`
 
 ## Naming and file rules
 

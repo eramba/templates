@@ -2,8 +2,7 @@
 author: "kisero"
 version: "1.4"
 modules:
-  - "Groups"
-  - "Users"
+  - "System Settings"
 use_cases:
   - "Compliance Management"
   - "Risk Management"
