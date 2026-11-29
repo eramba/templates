@@ -1,10 +1,10 @@
 ---
 author: "kisero"
-version: "1.2"
+version: "1.3"
 modules:
-  - "Asset Risks"
-  - "Third Party Risks"
-  - "Business Risks"
+  - "Asset Management"
+  - "Third Parties"
+  - "Business Units"
 use_cases:
   - "Risk Management"
 ---

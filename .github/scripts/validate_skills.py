@@ -9,6 +9,7 @@ Allowed use cases and modules are read from the README's
 "## Allowed use cases" and "## Allowed modules" lists, so the README
 is the single source of truth. Standard library only.
 """
+import datetime
 import os
 import re
 import sys
@@ -85,7 +86,21 @@ def check(path, use_cases, modules, pr_author=None):
         for v in val:
             if v not in allowed:
                 errs.append(f"{k} value '{v}' not in README allowed list")
-    unknown = set(fm) - {"author", "version", "modules", "use_cases"}
+    tests = {"tested_on", "tested_model", "tested_tokens"}
+    present = tests & set(fm)
+    if present and present != tests:
+        errs.append(f"give all of tested_on, tested_model, tested_tokens or none (missing: {', '.join(sorted(tests - present))})")
+    if "tested_on" in fm:
+        try:
+            if datetime.date.fromisoformat(str(fm["tested_on"])) > datetime.date.today():
+                errs.append("tested_on is in the future")
+        except ValueError:
+            errs.append(f"tested_on '{fm['tested_on']}' must be a YYYY-MM-DD date")
+    if "tested_model" in fm and not (isinstance(fm["tested_model"], str) and fm["tested_model"].strip()):
+        errs.append("tested_model must be a non-empty string")
+    if "tested_tokens" in fm and not re.fullmatch(r"[1-9]\d*", str(fm["tested_tokens"])):
+        errs.append(f"tested_tokens '{fm['tested_tokens']}' must be a positive whole number without separators")
+    unknown = set(fm) - {"author", "version", "modules", "use_cases"} - tests
     if unknown:
         errs.append(f"unknown front matter field(s): {', '.join(sorted(unknown))}")
 
