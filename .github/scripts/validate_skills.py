@@ -28,7 +28,7 @@ def readme_list(text, heading):
 
 
 def parse_front_matter(text):
-    """Parse the simple YAML subset used here: scalars and string lists."""
+    """Parse the YAML subset used here: scalars, string lists, and lists of flat mappings."""
     if not text.startswith("---\n"):
         return None, "missing YAML front matter at top of file"
     end = text.find("\n---\n", 4)
@@ -38,13 +38,20 @@ def parse_front_matter(text):
     for n, line in enumerate(text[4:end].splitlines(), 2):
         if not line.strip():
             continue
+        top = re.match(r"^([A-Za-z_]+):\s*(.*)$", line)
+        item_kv = re.match(r"^\s+-\s+([A-Za-z_]+):\s*(.*)$", line)
         item = re.match(r"^\s+-\s+(.*)$", line)
-        kv = re.match(r"^([A-Za-z_]+):\s*(.*)$", line)
-        if item and key and isinstance(data.get(key), list):
-            data[key].append(item.group(1).strip().strip("\"'"))
-        elif kv:
-            key, val = kv.group(1), kv.group(2).strip()
+        cont = re.match(r"^\s{3,}([A-Za-z_]+):\s*(.*)$", line)
+        lst = data.get(key) if key else None
+        if top:
+            key, val = top.group(1), top.group(2).strip()
             data[key] = val.strip("\"'") if val else []
+        elif item_kv and isinstance(lst, list):
+            lst.append({item_kv.group(1): item_kv.group(2).strip().strip("\"'")})
+        elif item and isinstance(lst, list):
+            lst.append(item.group(1).strip().strip("\"'"))
+        elif cont and isinstance(lst, list) and lst and isinstance(lst[-1], dict):
+            lst[-1][cont.group(1)] = cont.group(2).strip().strip("\"'")
         else:
             return None, f"front matter line {n} not understood: {line!r}"
     return data, None
@@ -55,6 +62,43 @@ def slug(title):
 
 
 LOGIN = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})"
+
+
+def vtuple(v):
+    return tuple(int(x) for x in v.split("."))
+
+
+def check_tests(tests, current_version):
+    errs, keys, last = [], {"date", "version", "model", "tokens"}, None
+    if not isinstance(tests, list) or not tests or not all(isinstance(t, dict) for t in tests):
+        return ["'tests' must be a non-empty list of entries with date, version, model, tokens"]
+    for i, t in enumerate(tests, 1):
+        where = f"tests entry {i}"
+        if set(t) != keys:
+            missing, extra = keys - set(t), set(t) - keys
+            if missing:
+                errs.append(f"{where}: missing {', '.join(sorted(missing))}")
+            if extra:
+                errs.append(f"{where}: unknown key(s) {', '.join(sorted(extra))}")
+        try:
+            d = datetime.date.fromisoformat(t.get("date", ""))
+            if d > datetime.date.today():
+                errs.append(f"{where}: date is in the future")
+            if last and d < last:
+                errs.append(f"{where}: entries must be oldest first; add new tests at the end")
+            last = d
+        except ValueError:
+            errs.append(f"{where}: date '{t.get('date', '')}' must be YYYY-MM-DD")
+        v = t.get("version", "")
+        if not re.fullmatch(r"\d+\.\d+", v):
+            errs.append(f"{where}: version '{v}' must be MAJOR.MINOR")
+        elif isinstance(current_version, str) and re.fullmatch(r"\d+\.\d+", current_version) and vtuple(v) > vtuple(current_version):
+            errs.append(f"{where}: version {v} is higher than the skill version {current_version}")
+        if not t.get("model", "").strip():
+            errs.append(f"{where}: model must not be empty")
+        if not re.fullmatch(r"[1-9]\d*", t.get("tokens", "")):
+            errs.append(f"{where}: tokens '{t.get('tokens', '')}' must be a positive whole number without separators")
+    return errs
 
 
 def check(path, use_cases, modules, pr_author=None):
@@ -86,21 +130,9 @@ def check(path, use_cases, modules, pr_author=None):
         for v in val:
             if v not in allowed:
                 errs.append(f"{k} value '{v}' not in README allowed list")
-    tests = {"tested_on", "tested_model", "tested_tokens"}
-    present = tests & set(fm)
-    if present and present != tests:
-        errs.append(f"give all of tested_on, tested_model, tested_tokens or none (missing: {', '.join(sorted(tests - present))})")
-    if "tested_on" in fm:
-        try:
-            if datetime.date.fromisoformat(str(fm["tested_on"])) > datetime.date.today():
-                errs.append("tested_on is in the future")
-        except ValueError:
-            errs.append(f"tested_on '{fm['tested_on']}' must be a YYYY-MM-DD date")
-    if "tested_model" in fm and not (isinstance(fm["tested_model"], str) and fm["tested_model"].strip()):
-        errs.append("tested_model must be a non-empty string")
-    if "tested_tokens" in fm and not re.fullmatch(r"[1-9]\d*", str(fm["tested_tokens"])):
-        errs.append(f"tested_tokens '{fm['tested_tokens']}' must be a positive whole number without separators")
-    unknown = set(fm) - {"author", "version", "modules", "use_cases"} - tests
+    if "tests" in fm:
+        errs += check_tests(fm["tests"], fm.get("version"))
+    unknown = set(fm) - {"author", "version", "modules", "use_cases", "tests"}
     if unknown:
         errs.append(f"unknown front matter field(s): {', '.join(sorted(unknown))}")
 
