@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.1"
+version: "1.2"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -90,7 +90,8 @@ Put a short introduction at the start of the first question's `message` (or, wit
 
 - Only after narrowing, build the session plan: group the remaining chapters and their related controls by theme, so each session covers one theme and takes about 30–45 minutes. Review each theme's policy statements and its controls together.
 - Name every theme in everyday words that describe what people do, never with GRC terms. Write "How you find and deal with security risks", not "Risk assessment and treatment"; "Who is in charge of security", not "Leadership and governance"; "Who gets access and when it is removed", not "Identity and access management".
-- Show the result in plain words: how many statements were removed and why (one line), then the plan as numbered lines with an estimated duration per theme. Do not ask how they want to proceed; continue straight to the first question of the first theme.
+- Estimate the time from what remains, not from the original policy: about 1 minute per remaining policy statement or procedure step (this includes follow-up questions), about 3 minutes per related control, plus 10 minutes for the final review and approval. Round each theme to the nearest 5 minutes and the total to the nearest 15 minutes.
+- Show the result in plain words: how many statements were removed and why (one line), the total estimated time (for example "This will take about 1 hour 15 minutes in total"), then the plan as numbered lines with an estimated duration per theme. If the total is over 1 hour, add that they can stop after any topic and continue later. Do not ask how they want to proceed; continue straight to the first question of the first theme.
 
 ## 3. Capture organizational facts once
 
