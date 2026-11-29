@@ -1,8 +1,10 @@
 ---
-author: "Esteban"
-version: "1.1"
+author: "kisero"
+version: "1.2"
 modules:
-  - "Risk Management"
+  - "Asset Risks"
+  - "Third Party Risks"
+  - "Business Risks"
 use_cases:
   - "Risk Management"
 ---
@@ -42,8 +44,8 @@ Do **not** use for: active exploitation, credential testing, authenticated scann
 
 | Input | Required | Example | Notes |
 |---|---|---|---|
-| `company_domain` | Yes | `globant.com` | Root domain; skill derives brands, subsidiaries, and email domains from it |
-| `company_name` | No | `Globant` | Inferred from domain if omitted |
+| `company_domain` | Yes | `example.com` | Root domain; skill derives brands, subsidiaries, and email domains from it |
+| `company_name` | No | `Example Corp` | Inferred from domain if omitted |
 | `scope_authorized` | Yes | `true` | Hard gate — refuse to run if absent or false |
 | `eramba_target` | No | `risk_module` | Where to write: `risk_module` (default), `json_only`, or `report_only` |
 | `existing_risk_check` | No | `true` | Deduplicate against current Eramba risks before creating new ones |
@@ -225,8 +227,8 @@ Return this structure (and write it to Eramba when `eramba_target != json_only`)
 ```json
 {
   "meta": {
-    "target": "globant.com",
-    "company_name": "Globant S.A.",
+    "target": "example.com",
+    "company_name": "Example Corp",
     "collection_window": { "start": "ISO-8601", "end": "ISO-8601" },
     "scope_authorized": true,
     "sources_used": ["hudsonrock", "crt.sh", "darkforums", "news"],
@@ -305,28 +307,30 @@ Before returning results:
 
 ---
 
-## Worked example (condensed) — `globant.com`
+## Worked example (condensed) — `example.com` (fictional)
 
-**Profile:** AI-native IT services firm, 28,700+ employees, 31 countries; supplier to banks and governments (downstream supply-chain relevance); AWS multi-account, primary `us-east-1`.
+All names, figures, and incidents below are invented for illustration.
 
-**Leak intelligence:** 445 compromised credentials, 222 employees, 509 third-party accounts; exposed apps include Okta, GitHub, Jira, Confluence; infostealer families Lumma and RedLine; 68.85% weak passwords; >51% endpoints lacking AV.
+**Profile:** IT services firm, ~5,000 employees, 12 countries; supplier to banks and public-sector clients (downstream supply-chain relevance); AWS multi-account, primary `eu-west-1`.
 
-**Cloud:** AWS confirmed (AS16509). No dangling CNAME or public bucket found — marked provisional, commercial feed recommended.
+**Leak intelligence:** 120 compromised credentials across 80 employees and 150 third-party accounts; exposed apps include the SSO provider, code hosting, and the ticketing wiki; two infostealer families observed; a high share of weak passwords and endpoints without AV.
 
-**Repositories:** 2022 Lapsus$ breach confirmed by the company — ~70 GB leaked, admin credentials for GitHub/Jira/Confluence/Crucible. Current GitHub credentials still present in leak datasets.
+**Cloud:** AWS confirmed via ASN. No dangling CNAME or public bucket found — marked provisional, commercial feed recommended.
 
-**Incident history:** Lapsus$ (March 2022, confirmed); DarkForums listing by "Vekdanor" (unverified, monitoring).
+**Repositories:** A 2023 source-code breach, confirmed by the company, leaked admin credentials for code hosting and ticketing tools. Current code-hosting credentials still present in leak datasets.
+
+**Incident history:** Source-code breach (2023, confirmed); dark-web forum listing offering internal documents (unverified, monitoring).
 
 **Resulting register:**
 
 | # | Scenario | Context | Likelihood |
 |---|---|---|---|
-| 1 | Compromised Okta SSO credentials enable unauthorised access | Asset: Okta | **Critical** |
-| 2 | Leaked GitHub/Jira/Confluence credentials permit source-code theft | Asset: Code Repository | **Critical** |
+| 1 | Compromised SSO credentials enable unauthorised access | Asset: Identity Provider | **Critical** |
+| 2 | Leaked code-hosting and ticketing credentials permit source-code theft | Asset: Code Repository | **Critical** |
 | 3 | Infostealer malware on endpoints harvests credentials | Asset: Endpoints | **High** |
-| 4 | Compromised third-party SaaS accounts provide a pivot | Third Party: Microsoft, Udemy | **High** |
+| 4 | Compromised third-party SaaS accounts provide a pivot | Third Party: SaaS suppliers | **High** |
 | 5 | Recurrence of source-code repository compromise | Asset: Code Repository | **High** |
-| 6 | Public-facing AWS misconfiguration exposes client data | Asset: Cloud Infrastructure | **Medium** (provisional) |
+| 6 | Public-facing cloud misconfiguration exposes client data | Asset: Cloud Infrastructure | **Medium** (provisional) |
 | 7 | Dark-web sale of internal documents enables client-targeted attacks | Asset: Corporate Data | **Medium** (monitoring) |
 
 **Immediate actions:** create #1–#2 as Critical with owners for credential reset and MFA enforcement; link #4 to supplier records and trigger reviews; queue a cloud-exposure scan to resolve #6; place #7 under continuous monitoring; run full git-history secret scanning.

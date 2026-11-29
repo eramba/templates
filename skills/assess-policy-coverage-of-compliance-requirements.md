@@ -1,10 +1,10 @@
 ---
-author: "me"
-version: "1.0"
+author: "kisero"
+version: "1.1"
 modules:
-  - "Policy"
+  - "Policies"
 use_cases:
-  - compliance
+  - "Compliance Management"
 ---
 
 # Title

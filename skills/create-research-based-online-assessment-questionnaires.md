@@ -1,10 +1,10 @@
 ---
-author: "Esteban"
-version: "1.0"
+author: "kisero"
+version: "1.1"
 modules:
   - "Online Assessments"
 use_cases:
-  - online assessments
+  - "Online Assessments"
 ---
 
 # Title

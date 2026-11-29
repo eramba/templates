@@ -6,12 +6,12 @@ Each skill file must begin with YAML metadata, followed by separate copyable Tit
 
 ~~~markdown
 ---
-author: "Name of author or authors"
+author: "github-login"
 version: "1.0"
 modules:
   - "Relevant Eramba module"
 use_cases:
-  - compliance
+  - "Compliance Management"
 ---
 
 # Title
@@ -35,11 +35,70 @@ Complete skill instructions in Markdown.
 
 ## Metadata rules
 
-- `author`: Required. Name the person, team, or assistant that authored the skill. List multiple authors when appropriate; do not guess.
+- `author`: Required. The GitHub login of the account that opens the pull request adding or changing the skill. For several authors, separate logins with commas. On every pull request, the check requires the pull request author's login in `author` for each skill it adds or changes.
 - `version`: Required. Start a new skill at `1.0`. Increase the version when revising that skill, keeping its existing filename.
-- `modules`: Optional. Include one or more relevant Eramba module names when applicable. Omit this field when no module applies.
-- `use_cases`: Required. Include one or more of these values: `compliance`, `risk`, `incident`, `online assessments`, `awareness programs`, `data privacy`.
+- `modules`: Optional. Include one or more values from **Allowed modules** below, spelled exactly as listed. Omit this field when no module applies.
+- `use_cases`: Required. Include one or more values from **Allowed use cases** below, spelled exactly as listed.
 
 The `## Skill` section contains the full instructions. Write those instructions in Markdown syntax, which Eramba displays as plain text because its Instructions field does not support rich-text formatting. Wrap the Title and Description values in fenced `text` code blocks and the full Instructions value in a fenced `markdown` code block. GitHub displays a copy button for each field; copying a block copies only its contents, without the fence. Do not include the YAML metadata in the Eramba Instructions field.
 
 Keep each skill self-contained in a single file. Do not add a separate instructions file for the same skill. The README is directory guidance, not a skill.
+
+## Allowed use cases
+
+Each skill has one or more of these.
+
+- `Compliance Management`
+- `Risk Management`
+- `Awareness Management`
+- `Incident Management`
+- `Online Assessments`
+- `Account Reviews`
+- `Data Privacy`
+
+## Allowed modules
+
+Module names match the section titles in the Eramba menu. To add a module, add it to this list in the same pull request.
+
+- `Program Scopes`
+- `Program Issues`
+- `Goals`
+- `Team Roles`
+- `Business Units`
+- `Liabilities`
+- `Third Parties`
+- `Assets`
+- `Data Flows`
+- `Internal Controls`
+- `Policies`
+- `Policy Exceptions`
+- `Continuity Plans`
+- `Support Contracts`
+- `Asset Risks`
+- `Third Party Risks`
+- `Business Risks`
+- `Risk Exceptions`
+- `Compliance Packages`
+- `Compliance Analysis`
+- `Compliance Exceptions`
+- `External Audit Findings`
+- `Project Management`
+- `Security Incidents`
+- `Online Assessments`
+- `Awareness Programs`
+- `Account Reviews`
+- `Users`
+- `Groups`
+
+## Naming and file rules
+
+- The filename must be the Title, lowercased, with every run of non-alphanumeric characters replaced by a single hyphen, plus `.md`. Example: `Set Up Basic Groups and Accounts` → `set-up-basic-groups-and-accounts.md`.
+- `version` uses the `MAJOR.MINOR` format, for example `1.0`.
+
+## No real organisations
+
+Skills ship to every Eramba instance by default. Do not name real companies, organisations, or people as the subject of an example, sample input, sample output, or worked case, and do not use their domains or their real incident, breach, or leak data. Use clearly fictional names (for example, `Example Corp`) and reserved domains (`example.com`, `example.org`, `example.net`, or names ending in `.example`). Naming a tool, data source, vendor product, or standard that the skill itself uses is allowed.
+
+## Validation
+
+A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, a changed skill's `author` does not include the pull request author's GitHub login, `use_cases` or `modules` contain a value not listed above, `version` is malformed, a required section or fence is missing, or the filename does not match the Title. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.

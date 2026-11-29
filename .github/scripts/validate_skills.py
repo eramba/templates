@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Validate skills/*.md against the rules in skills/README.md.
+
+On pull requests, set PR_AUTHOR (GitHub login) and CHANGED_FILES
+(newline-separated paths) to require the PR author in `author` of each
+added or changed skill.
+
+Allowed use cases and modules are read from the README's
+"## Allowed use cases" and "## Allowed modules" lists, so the README
+is the single source of truth. Standard library only.
+"""
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SKILLS = ROOT / "skills"
+README = SKILLS / "README.md"
+
+
+def readme_list(text, heading):
+    m = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        sys.exit(f"README.md: section '## {heading}' not found")
+    return set(re.findall(r"^- `([^`]+)`\s*$", m.group(1), re.M))
+
+
+def parse_front_matter(text):
+    """Parse the simple YAML subset used here: scalars and string lists."""
+    if not text.startswith("---\n"):
+        return None, "missing YAML front matter at top of file"
+    end = text.find("\n---\n", 4)
+    if end == -1:
+        return None, "unterminated YAML front matter"
+    data, key = {}, None
+    for n, line in enumerate(text[4:end].splitlines(), 2):
+        if not line.strip():
+            continue
+        item = re.match(r"^\s+-\s+(.*)$", line)
+        kv = re.match(r"^([A-Za-z_]+):\s*(.*)$", line)
+        if item and key and isinstance(data.get(key), list):
+            data[key].append(item.group(1).strip().strip("\"'"))
+        elif kv:
+            key, val = kv.group(1), kv.group(2).strip()
+            data[key] = val.strip("\"'") if val else []
+        else:
+            return None, f"front matter line {n} not understood: {line!r}"
+    return data, None
+
+
+def slug(title):
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") + ".md"
+
+
+LOGIN = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})"
+
+
+def check(path, use_cases, modules, pr_author=None):
+    errs = []
+    text = path.read_text(encoding="utf-8")
+    fm, err = parse_front_matter(text)
+    if err:
+        return [err]
+
+    for k in ("author", "version", "use_cases"):
+        if k not in fm or fm[k] in ("", []):
+            errs.append(f"required field '{k}' missing or empty")
+    author = fm.get("author")
+    if isinstance(author, str) and author:
+        logins = [a.strip() for a in author.split(",")]
+        if not all(re.fullmatch(LOGIN, a) for a in logins):
+            errs.append(f"author '{author}' must be GitHub login(s), comma-separated")
+        elif pr_author and pr_author.lower() not in (a.lower() for a in logins):
+            errs.append(f"author must include the pull request author '{pr_author}'")
+    if isinstance(fm.get("version"), str) and not re.fullmatch(r"\d+\.\d+", fm["version"]):
+        errs.append(f"version '{fm['version']}' must be MAJOR.MINOR, e.g. 1.0")
+    for k, allowed in (("use_cases", use_cases), ("modules", modules)):
+        val = fm.get(k)
+        if val is None:
+            continue
+        if not isinstance(val, list):
+            errs.append(f"'{k}' must be a list")
+            continue
+        for v in val:
+            if v not in allowed:
+                errs.append(f"{k} value '{v}' not in README allowed list")
+    unknown = set(fm) - {"author", "version", "modules", "use_cases"}
+    if unknown:
+        errs.append(f"unknown front matter field(s): {', '.join(sorted(unknown))}")
+
+    t = re.search(r"^# Title\n+```text\n(.+?)\n```", text, re.M)
+    if not t:
+        errs.append("'# Title' with a ```text block not found")
+    elif path.name != slug(t.group(1).strip()):
+        errs.append(f"filename must be '{slug(t.group(1).strip())}' to match the Title")
+    if not re.search(r"^## Description\n+```text\n.+?\n```", text, re.M | re.S):
+        errs.append("'## Description' with a ```text block not found")
+    if not re.search(r"^## Skill\n+(`{3,})markdown\n.+\n\1\s*$", text, re.M | re.S):
+        errs.append("'## Skill' with a closed ```markdown block at end of file not found")
+    pos = [text.find(h) for h in ("\n# Title", "\n## Description", "\n## Skill")]
+    if -1 not in pos and pos != sorted(pos):
+        errs.append("sections must appear in order: Title, Description, Skill")
+    return errs
+
+
+def main():
+    rt = README.read_text(encoding="utf-8")
+    use_cases, modules = readme_list(rt, "Allowed use cases"), readme_list(rt, "Allowed modules")
+    files = sorted(p for p in SKILLS.glob("*.md") if p.name != "README.md")
+    pr_author = os.environ.get("PR_AUTHOR", "").strip() or None
+    changed = {Path(c).name for c in os.environ.get("CHANGED_FILES", "").split() if c.startswith("skills/")}
+    failed = 0
+    for p in files:
+        errs = check(p, use_cases, modules, pr_author if p.name in changed else None)
+        if errs:
+            failed += 1
+            for e in errs:
+                print(f"::error file=skills/{p.name}::{e}")
+                print(f"skills/{p.name}: {e}", file=sys.stderr)
+    print(f"{len(files)} skill(s) checked, {failed} with errors")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

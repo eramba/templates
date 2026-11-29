@@ -1,0 +1,37 @@
+name: Validate skills
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - ".github/scripts/validate_skills.py"
+      - ".github/workflows/validate-skills.yml"
+  push:
+    branches: [master]
+    paths:
+      - "skills/**"
+      - ".github/scripts/validate_skills.py"
+      - ".github/workflows/validate-skills.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect changed skills (pull requests only)
+        if: github.event_name == 'pull_request'
+        run: |
+          {
+            echo "CHANGED_FILES<<EOF"
+            git diff --name-only --diff-filter=AMR "origin/${{ github.base_ref }}...HEAD" -- skills/
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+      - name: Validate
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: python3 .github/scripts/validate_skills.py

@@ -1,10 +1,10 @@
 ---
-author: "Esteban"
-version: "1.1"
+author: "kisero"
+version: "1.2"
 modules:
-  - "Awareness Program"
+  - "Awareness Programs"
 use_cases:
-  - awareness programs
+  - "Awareness Management"
 ---
 
 # Title
