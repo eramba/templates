@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.2"
+version: "1.3"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -90,7 +90,7 @@ Put a short introduction at the start of the first question's `message` (or, wit
 
 - Only after narrowing, build the session plan: group the remaining chapters and their related controls by theme, so each session covers one theme and takes about 30–45 minutes. Review each theme's policy statements and its controls together.
 - Name every theme in everyday words that describe what people do, never with GRC terms. Write "How you find and deal with security risks", not "Risk assessment and treatment"; "Who is in charge of security", not "Leadership and governance"; "Who gets access and when it is removed", not "Identity and access management".
-- Estimate the time from what remains, not from the original policy: about 1 minute per remaining policy statement or procedure step (this includes follow-up questions), about 3 minutes per related control, plus 10 minutes for the final review and approval. Round each theme to the nearest 5 minutes and the total to the nearest 15 minutes.
+- Estimate the time from what remains, not from the original policy: about 30 seconds per remaining policy statement or procedure step (this includes follow-up questions), about 2 minutes per related control, about 3 minutes for the opening questions and contact groups, plus 5 minutes for the final review and approval. Round each theme and the total to the nearest 5 minutes, with a minimum of 5 minutes per theme.
 - Show the result in plain words: how many statements were removed and why (one line), the total estimated time (for example "This will take about 1 hour 15 minutes in total"), then the plan as numbered lines with an estimated duration per theme. If the total is over 1 hour, add that they can stop after any topic and continue later. Do not ask how they want to proceed; continue straight to the first question of the first theme.
 
 ## 3. Capture organizational facts once
@@ -100,6 +100,8 @@ At the start of the first theme, collect the general facts the policy and its co
 Coverage of the policy, in this order:
 
 0) The company's name as it should appear in the policy, unless already known from Eramba or earlier answers.
+0a) "How many people work for the company, including contractors?" Choices: "1–10" / "11–50" / "51–250" / "251–1000" / "More than 1000". Use the size to keep every proposal proportionate: for a small company prefer simple, direct arrangements (for example "staff report concerns directly to the CEO" instead of a separate confidential reporting channel; one person holding several roles), and never suggest structures the company is too small to run. Proportionate wording must still meet the intent of the linked requirement; if it does not, record the difference as WEAKENED.
+0b) "How familiar are you with <the selected frameworks, in plain words>?" Choices: "New to it" / "Some experience" / "Very experienced". New to it: add a short everyday example to every question and explain any unavoidable term in one sentence. Some experience: add examples only where a question is ambiguous. Very experienced: keep questions short, skip examples, and allow standard terms of the framework.
 1) "Should this policy apply to the whole company?" Choices: "Yes, everyone and everything" / "Only some parts" / "Not sure". If "Yes" or "Not sure", record the whole company and move on (note "Not sure" as open).
 2) Only if "Only some parts": "Which parts does it cover?" with examples such as "the Madrid office", "the IT team", "our online shop".
 3) Only if "Only some parts": "Is anything clearly left out?" Choices: "No" / "Yes" (then ask what).
@@ -140,13 +142,23 @@ For each control, one at a time:
 - From the answers, decide whether it is performed fully, partially, or not at all, and draft a short description stating what is done, with which technology, how often, by which group, and on which systems. Show it and ask the user to confirm or correct it.
 - For partial or not performed, record the missing part as a gap. Do not describe a non-operating activity as implemented.
 - Ask whether the same activity also happens for other systems, offices, or business units, and if so whether the same team does it the same way. Decide yourself: one control when the same team follows the same process at the same frequency; separate controls when team, process, tool, or frequency differ. Tell the user the decision in one sentence. Do not create the additional controls in this skill; record them as a pending structure decision in the gap record.
-- Do not configure audit methodology, success criteria, or audit dates. If the user wants to discuss testing, note it and point to step 3.
+- Do not configure audit methodology, success criteria, or audit dates. If the user wants to discuss testing, note it and point to step 3. You must still clean the existing audit and maintenance text fields: replace placeholders with the facts ledger values and remove steps that belong only to frameworks or conditional sections that were removed in section 2 (for example a payment card step when PCI DSS was not selected). Do not otherwise change the test design.
+- Do not change the control's Status field. A control that is not yet in place stays in its current status (normally "Production"), because Eramba links only Production controls to compliance requirements and changing it would break those links; the description states that it is not yet in place.
+
+## 5a. Assign Eramba groups to each role
+
+Policies and controls have contact fields that must point to real Eramba groups. Discover them with `get_section_form` for each record (for policies typically "GRC Contact" and "Policy Reviewer Contact"; for controls typically "GRC Contact" and "Control Operator Contact"); use the labels and options the form returns.
+
+- For each contact field of the policy and of each control, ask one question: name the field in plain words (for example "Who should keep this policy up to date in eramba?" for GRC Contact, "Who should review this policy?" for Policy Reviewer Contact, "Which team carries out this activity?" for Control Operator Contact) and offer as choices the Eramba groups that best match the roles from the facts ledger (for example the "Support" group for a role the user called "IT Support"), marking the best match as suggested, plus "Other group" and "Not sure". Leave out system groups (names starting with "System Group", "Admin", or permission-only groups) unless the user asks for them.
+- Ask each distinct question once: when several records would get the same answer for the same kind of field, ask once and apply it to all of them, saying so.
+- Never keep the template's default contact (often "Admin") silently, and never invent a group. If no group fits, say so and ask which existing group to use; creating groups is outside this skill.
 
 ## 6. Consolidate and save
 
-- Show the complete revised policy and the revised description of each control in one summary. In the policy, keep unreviewed nonempty sections unchanged and append `(Not Reviewed)` to their heading; omit empty sections.
+- Before showing the summary, check the policy state returned by `get_section_form` (`policy_state`). Tell the user in plain words what saving will do: either "this creates a draft; the current policy stays live until you approve the draft in eramba" or "change control is off, so saving replaces the live policy immediately". Never promise a draft when the state allows only a direct edit.
+- Show the complete revised policy, the revised description of each control, and the Eramba group chosen for each contact field in one summary. In the policy, keep unreviewed nonempty sections unchanged and append `(Not Reviewed)` to their heading; omit empty sections.
 - Show the gap record (see format below).
-- Obtain the user's approval for the exact changes. Then save through the Eramba MCP tools only: inspect the current form with `get_section_form`, use only exposed fields, and preserve omitted values. For published policies, use the supported draft or revision workflow; do not publish or request approval unless the user asks.
+- Obtain the user's approval for the exact changes, including contact groups and cleaned audit text. Then save through the Eramba MCP tools only: inspect the current form with `get_section_form`, use only exposed fields, and preserve omitted values. For published policies, use the supported draft or revision workflow; do not publish or request approval unless the user asks.
 - Save the gap record as a comment on the policy and on each affected control with `create_section_comment`, after showing the exact text. Step 2 reads these comments.
 - Read back the policy, each control, and each comment. Report only what read-back confirms.
 
@@ -157,7 +169,7 @@ Use this exact structure so step 2 can parse it:
     Template adjustment record (step 1)
     Date: <YYYY-MM-DD>
     Record: <Policy|Internal Control> <ID> <name>
-    Facts: scope=<...>; technology=<...>; group=<...>; frequency=<...>
+    Facts: company size=<...>; experience=<...>; frameworks=<...>; scope=<...>; technology=<...>; group=<...>; frequency=<...>
     Items:
     - [GAP|WEAKENED|REMOVED|NOT RELEVANT|OUT OF SCOPE|STRUCTURE] <item reference> | requirement IDs: <IDs or "none linked"> | reported: <what the user said> | intended: <yes/no/unknown>
 
