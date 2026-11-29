@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.1"
+version: "1.2"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -72,10 +72,10 @@ For every classification, cite the source: policy ID and section, control ID, or
 ## 4. Calculate coverage and strategy
 
 - Coverage % = Met obligations ÷ (all obligations − Not applicable obligations) × 100. Eramba's Efficacy field accepts only multiples of 10 (0, 10, 20 … 100), so round the coverage down to the nearest multiple of 10 for Efficacy (for example 75% becomes 70%), and keep the exact percentage and calculation in the Description. Show both values to the user. All obligations have equal weight unless the user states different weights; if they do, record the weights in the description.
-- Strategy (use the option names returned by `get_section_form`):
-  - All obligations Not applicable → **Not Applicable**; propose one compliance exception.
-  - Coverage 100% → **Compliant**.
-  - Coverage below 100% → **Not Compliant**; propose one or more projects.
+- Strategy records what the organization intends to do with the requirement, not the measured result. The measured result is Efficacy plus the linked projects. Use the option names returned by `get_section_form`:
+  - **Compliant** (default): the organization intends to meet the requirement. Use it whatever today's coverage is; when coverage is below 100%, propose one or more projects to close the Not met obligations.
+  - **Not Applicable**: all obligations are Not applicable; propose one compliance exception.
+  - **Not Compliant**: only when the user explicitly decides not to meet the requirement (risk acceptance). Never choose it because coverage is below 100%. Before setting it, explain in one plain sentence that it records a decision not to comply, and propose a compliance exception documenting the decision, its reason, owner, and review date.
 - When some (not all) obligations are Not applicable, propose a compliance exception that names those obligations and the reason, and calculate coverage on the remaining obligations.
 
 Show a table per requirement: obligation, classification, evidence, and proposed action. Then show coverage %, proposed strategy, and the arithmetic (for example, "3 met of 4 applicable = 75%").
@@ -92,7 +92,7 @@ Show a table per requirement: obligation, classification, evidence, and proposed
 **Compliance exceptions** (for Not applicable obligations):
 
 - State the requirement, the obligations excluded, the reason, the owner group, and a review or expiry date chosen by the user. Use the exception form returned by `get_section_form` to discover required fields.
-- Do not use an exception to hide a gap the organization chooses not to close. If the user wants that, explain that it is risk acceptance and record it as Not met with the user's decision in the description.
+- Do not use an exception to hide a gap the organization intends to close; that is what projects are for. If the user decides not to close a gap, explain that it is risk acceptance: keep the obligation Not met, and if it affects the whole requirement, apply the Not Compliant strategy rule above.
 
 ## 6. Save
 
@@ -103,5 +103,5 @@ Show a table per requirement: obligation, classification, evidence, and proposed
 
 ## Finish
 
-Report, for the assessed scope: number of requirements by strategy, average coverage % of Not Compliant items, projects and exceptions created, and requirements blocked as not ready with the policies and controls they still need adjusted. Suggest step 3 for the controls that support the most requirements marked Compliant, because those results depend most on the controls actually working. If later test results fail, run this skill again for the affected requirements.
+Report, for the assessed scope: number of requirements by strategy, coverage % of each requirement below 100%, projects and exceptions created, and requirements blocked as not ready with the policies and controls they still need adjusted. Suggest step 3 for the controls that support the most requirements marked Compliant, because those results depend most on the controls actually working. If later test results fail, run this skill again for the affected requirements.
 ```
