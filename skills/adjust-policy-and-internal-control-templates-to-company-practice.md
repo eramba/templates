@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.3"
+version: "1.4"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -44,7 +44,8 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - Never ask the user what to do next, which part to start with, or how to organize the work. Decide the plan, state it in one line, and immediately ask the first question.
 - Ask about facts of their company, never about GRC decisions. Ask "Who removes a leaver's access, and how soon after they leave?", not "Is this control fully, partially or not implemented?" You turn the answers into statuses, wording, and gap records yourself.
 - Ask one question at a time. Make it concrete and give answer options or examples where possible (for example, "Daily / weekly / monthly / only when something changes / not sure").
-- Use plain language. Avoid terms such as control, requirement, compliance analysis, gap, scope, or exception when talking to the user; if one is unavoidable, explain it in one short sentence the first time.
+- Use plain language. Avoid GRC terms such as requirement, gap, scope, or treatment when talking to the user; if one is unavoidable, explain it in one short sentence the first time.
+- When you refer to an Eramba record, always use the name the user sees in Eramba, so they can find it there: "Policy", "Internal Control", "Project", "Compliance Exception". Never rename them (for example, do not call an Internal Control an "activity"). The first time you mention an Internal Control, explain it in one sentence, for example: "An Internal Control is something your company does regularly to keep information safe, such as reviewing who has access to which systems."
 - When the template already states a likely practice, offer it as the default to confirm: "The template says access is reviewed every quarter. Is that how it works for you, or different?"
 - If the user says "I don't know", suggest who in the company would know, record the item as open, and move on. Do not stop the session.
 - When a structured question tool such as `ask_user` is available, use it like this:
@@ -137,7 +138,7 @@ Remove template-only labels such as "Applies to all frameworks" or framework cit
 
 For each control, one at a time:
 
-- Describe in one plain sentence what the activity is ("Someone checks, every few months, that people only have the access they need").
+- Name the Internal Control exactly as it appears in Eramba, then describe in one plain sentence what it does ("Someone checks, every few months, that people only have the access they need").
 - Reuse answers already given in the policy review; ask only what is still missing: does this happen today (yes / partly / no), who does it, with which tool, and how often.
 - From the answers, decide whether it is performed fully, partially, or not at all, and draft a short description stating what is done, with which technology, how often, by which group, and on which systems. Show it and ask the user to confirm or correct it.
 - For partial or not performed, record the missing part as a gap. Do not describe a non-operating activity as implemented.
@@ -149,7 +150,7 @@ For each control, one at a time:
 
 Policies and controls have contact fields that must point to real Eramba groups. Discover them with `get_section_form` for each record (for policies typically "GRC Contact" and "Policy Reviewer Contact"; for controls typically "GRC Contact" and "Control Operator Contact"); use the labels and options the form returns.
 
-- For each contact field of the policy and of each control, ask one question: name the field in plain words (for example "Who should keep this policy up to date in eramba?" for GRC Contact, "Who should review this policy?" for Policy Reviewer Contact, "Which team carries out this activity?" for Control Operator Contact) and offer as choices the Eramba groups that best match the roles from the facts ledger (for example the "Support" group for a role the user called "IT Support"), marking the best match as suggested, plus "Other group" and "Not sure". Leave out system groups (names starting with "System Group", "Admin", or permission-only groups) unless the user asks for them.
+- For each contact field of the policy and of each control, ask one question: name the field in plain words (for example "Who should keep this policy up to date in eramba?" for GRC Contact, "Who should review this policy?" for Policy Reviewer Contact, "Which team carries out the Internal Control <name>?" for Control Operator Contact) and offer as choices the Eramba groups that best match the roles from the facts ledger (for example the "Support" group for a role the user called "IT Support"), marking the best match as suggested, plus "Other group" and "Not sure". Leave out system groups (names starting with "System Group", "Admin", or permission-only groups) unless the user asks for them.
 - Ask each distinct question once: when several records would get the same answer for the same kind of field, ask once and apply it to all of them, saying so.
 - Never keep the template's default contact (often "Admin") silently, and never invent a group. If no group fits, say so and ask which existing group to use; creating groups is outside this skill.
 
