@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.0"
+version: "1.1"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -71,7 +71,7 @@ For every classification, cite the source: policy ID and section, control ID, or
 
 ## 4. Calculate coverage and strategy
 
-- Coverage % = Met obligations ÷ (all obligations − Not applicable obligations) × 100, rounded down to a whole number. All obligations have equal weight unless the user states different weights; if they do, record the weights in the description.
+- Coverage % = Met obligations ÷ (all obligations − Not applicable obligations) × 100. Eramba's Efficacy field accepts only multiples of 10 (0, 10, 20 … 100), so round the coverage down to the nearest multiple of 10 for Efficacy (for example 75% becomes 70%), and keep the exact percentage and calculation in the Description. Show both values to the user. All obligations have equal weight unless the user states different weights; if they do, record the weights in the description.
 - Strategy (use the option names returned by `get_section_form`):
   - All obligations Not applicable → **Not Applicable**; propose one compliance exception.
   - Coverage 100% → **Compliant**.
@@ -86,7 +86,8 @@ Show a table per requirement: obligation, classification, evidence, and proposed
 
 - Group gaps that share the same owner group and the same outcome into one project, even across several requirements; link it to all of them. Do not create one project per obligation unless the work is different.
 - Before proposing, check existing projects linked to the requirement, policy, or control; extend an existing one instead of duplicating it.
-- Each proposal states: goal, obligations and requirement IDs it closes, affected policy and control, owner group, and tasks the user has described. Ask for the deadline and owner; do not invent them, budgets, or technical solutions.
+- Each proposal states: goal, obligations and requirement IDs it closes, affected policy and control, owner group, and tasks the user has described. Ask for the deadline and owner group; do not invent them, budgets, or technical solutions.
+- Always set the project start date to today's date. Propose the status "Ongoing" and ask the user to confirm or choose another status from the form's options; never save a status the user has not confirmed.
 
 **Compliance exceptions** (for Not applicable obligations):
 
@@ -96,7 +97,7 @@ Show a table per requirement: obligation, classification, evidence, and proposed
 ## 6. Save
 
 - Show one consolidated summary per batch: for each requirement, strategy, coverage %, the short obligation table, and the projects and exceptions to create or link. Obtain the user's approval for the exact writes.
-- Create approved projects and exceptions through their current Eramba forms. Then update each Compliance Analysis item through `get_section_form` (operation `update`): set Strategy, Efficacy (the coverage %), and link the approved projects and exceptions. Preserve existing links. In Description, write a short summary: obligations, classifications, the coverage calculation, "design coverage, not tested", and the date.
+- Create approved projects and exceptions through their current Eramba forms. Then update each Compliance Analysis item through `get_section_form` (operation `update`): set Strategy, Efficacy (the coverage %), and link the approved projects and exceptions. Preserve existing links. The project form may have no fields for related records: in that case link the project from the other side, through the Projects field of the Compliance Analysis item and the related-projects field of each affected Policy and Internal Control, preserving their other values. In Description, write a short summary: obligations, classifications, the coverage calculation, "design coverage, not tested", and the date.
 - If a requirement has a linked project, mark the related policy item with `(Project: <project name>/<deadline>)` only if the user asks; otherwise leave policy text unchanged.
 - Use MCP tools only. Read back every created and updated record and report only what read-back confirms. If a write fails, do not retry blindly; read the record first.
 
