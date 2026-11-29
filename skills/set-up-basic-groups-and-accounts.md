@@ -11,6 +11,9 @@ use_cases:
   - "Online Assessments"
   - "Account Reviews"
   - "Data Privacy"
+tested_on: "2026-11-29"
+tested_model: "gpt-6-sol"
+tested_tokens: 794952
 ---
 
 # Title
