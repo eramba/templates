@@ -1,8 +1,6 @@
 ---
 author: "kisero"
-version: "1.1"
-modules:
-  - "Online Assessments"
+version: "1.2"
 use_cases:
   - "Online Assessments"
 ---

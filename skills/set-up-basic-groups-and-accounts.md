@@ -1,9 +1,8 @@
 ---
 author: "kisero"
-version: "1.4"
+version: "1.5"
 modules:
-  - "Groups"
-  - "Users"
+  - "System Settings"
 use_cases:
   - "Compliance Management"
   - "Risk Management"
