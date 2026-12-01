@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.4"
+version: "1.5"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -65,7 +65,18 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - Retrieve the full policy content with `get_policy_content`. Discover sections and relationships with `get_section_config` (policies: `security-policies`, controls: `security-services`, requirements: `compliance-managements`); follow `related_section_query_hints`. Do not guess IDs or infer links from similar names.
 - Find related internal controls through the policy's direct control relationship when one exists; otherwise use the controls that share at least one Compliance Analysis item with the policy.
 - For the policy and each control, collect the linked Compliance Analysis items: package, item ID, item name, item description, and item additional information. Use them only to explain why a statement matters. Do not assess coverage here.
-- Decide whether a record was already adjusted only from its comments: it was adjusted if it has a "Template adjustment record (step 1)" comment. If it has one, show its date and ask whether to review the record again. Do not infer that a record was modified from dynamic statuses: their names differ between Eramba instances, a status missing from the section configuration says nothing about the record, and "Created from Template" shows only where the record came from, not whether it was changed. Never state a record's status unless you read it from that record.
+- Decide whether a record was already adjusted only from its comments: it was adjusted if it has a "Template adjustment record (step 1)" comment. If it has one, first check section 1a (new frameworks); if that does not apply, show the comment's date and ask whether to review the record again. Do not infer that a record was modified from dynamic statuses: their names differ between Eramba instances, a status missing from the section configuration says nothing about the record, and "Created from Template" shows only where the record came from, not whether it was changed. Never state a record's status unless you read it from that record.
+## 1a. Re-run after new frameworks are installed
+
+Use this mode when the policy already has a "Template adjustment record (step 1)" comment and a compliance package is now installed in Eramba for a framework that the comment lists as out of scope (in its `[OUT OF SCOPE]` line or its `frameworks=` fact). Eramba links the existing policy and its controls to the new package's requirements automatically when the package is imported; this mode adds the matching statements to the adjusted text.
+
+- Read the original template through the policy's template origin (`get_section_template` with the template ID from the policy's template origin field). It holds every original statement with its framework tags and placeholders, regardless of later edits.
+- Select the template statements that are tagged with a newly installed framework and are missing from the current policy text. Keep out any statement the step-1 comments record as REMOVED or NOT RELEVANT for another reason (the user said they do not do it or it does not apply): the new framework does not change that decision. Apply section 2.2 to any conditional section among them.
+- Tell the user in plain words what happens: which framework was added in Eramba, how many statements will be reviewed for adding, and that everything already adjusted stays as it is. Give the time estimate for these statements only.
+- Reuse the facts from the existing step-1 comments (section 3, reuse of earlier answers) and review only the selected statements, using section 4. Insert each accepted statement in the matching section of the current text, fill its placeholders, and renumber. Do not reword statements that were already adjusted.
+- Review the related Internal Controls only where the new framework adds something to them, and new Internal Controls linked by the import with the normal section 5.
+- Save as in section 6 and add a new step-1 comment for this run that lists the added statements, the new gaps, and in its `frameworks=` fact the full list of frameworks now in scope. Earlier comments stay as they are.
+
 ## 2. Introduce the exercise and narrow the policy
 
 Template policies are multi-framework and contain conditional sections. Remove everything that does not apply before reviewing anything, so the user is never asked about statements that will be deleted anyway.
@@ -75,8 +86,11 @@ Put a short introduction at the start of the first question's `message` (or, wit
 ### 2.1 Frameworks
 
 - Read the framework tags on every statement (for example `[ISO 27001, Req 5.3]`, `[PCI-DSS, Req 12.1.1]`, `[SOC2, Req CC1.1]`) and build the list of frameworks the policy references, with the number of statements tagged with each.
-- Check which compliance packages are installed in Eramba (Compliance Analysis package names) and match them to those frameworks.
-- Ask one question with multiple selection: "This policy covers several security standards and laws. Which ones does your company need to follow?" List each framework once, in plain words where helpful (for example "PCI DSS (card payments)", "NIS2 (EU law for essential and important services)"), mark the ones already loaded in Eramba as "already loaded in Eramba", and include "Not sure". If the user answers "Not sure", keep only the frameworks loaded in Eramba and say so in one sentence.
+- Check which compliance packages are installed in Eramba (Compliance Analysis package names) and match them to those frameworks. Frameworks referenced in the policy but not installed in Eramba are out of scope: never offer them as choices and remove their statements without asking.
+- If exactly one referenced framework is installed, do not ask: say in one sentence that the policy will be limited to it because it is the only one loaded in Eramba, and continue.
+- If several referenced frameworks are installed, ask which of them apply and accept any number in the user's reply: "This policy covers several standards that are loaded in Eramba. Which ones does your company need to follow?" List only the installed ones, in plain words where helpful (for example "PCI DSS (card payments)"), plus "Not sure". If the user answers "Not sure", keep all installed ones and say so in one sentence.
+- If none of the referenced frameworks is installed, say so and ask whether to continue with only the statements marked as applying to all frameworks, or to stop so a compliance package can be imported first.
+- Tell the user in one line which frameworks were left out because they are not loaded in Eramba, so they know they can import a package and run the review again later.
 - Keep a statement if at least one of its tags belongs to a selected framework, or if it is marked as applying to all frameworks. Remove every other statement without asking about it.
 - Treat a removal at this stage as a scope decision, not a weakness: record it once in the gap record as `[OUT OF SCOPE] frameworks not selected: <list>; statements removed: <references>`, not one line per statement.
 
@@ -95,6 +109,8 @@ Put a short introduction at the start of the first question's `message` (or, wit
 - Show the result in plain words: how many statements were removed and why (one line), the total estimated time (for example "This will take about 1 hour 15 minutes in total"), then the plan as numbered lines with an estimated duration per theme. If the total is over 1 hour, add that they can stop after any topic and continue later. Do not ask how they want to proceed; continue straight to the first question of the first theme.
 
 ## 3. Capture organizational facts once
+
+Reuse of earlier answers: before asking any fact below, read the "Facts:" lines of the "Template adjustment record (step 1)" comments on all Policies and Internal Controls in Eramba. Combine them into the facts ledger, taking the most recent value when two comments disagree. Show the known facts in plain words in one question ("You already told us the following. Is it still correct?") with the choices "Yes, all still correct" / "Something has changed". Then ask only for facts that are missing or that this policy needs for the first time. Frameworks are never reused this way: they always come from section 2.1.
 
 At the start of the first theme, collect the general facts the policy and its controls depend on. Each fact is its own simple question; never ask for several kinds of information in one question. Start broad with choices, and ask for details only when the answer requires them.
 
