@@ -5,7 +5,7 @@ Each automation's README gives the exact values (secrets, permissions, variables
 this page explains where they go in eramba.
 
 Every automation README has the same numbered sections. Before you start, read **§3 Coverage**
-(what it checks and what stays manual) and **§4 Before you start** (what you need).
+(what it checks and what stays manual) and **§4 What you will need** (what to ask each team for).
 
 ---
 

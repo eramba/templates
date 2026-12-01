@@ -72,12 +72,32 @@ You choose which kinds are listed with `ROLES` (§7). With none, only the member
 | See what someone can do in Slack | In Slack, permissions sit on the account itself (its workspace role), so this account review already shows them |
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). Deactivated members of leavers stay listed as deactivated |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- A Slack workspace on which you may create and install an internal app (Workspace Owner or Admin, or app approval).
-- User groups are a paid-plan feature: on free workspaces keep `ROLES = ['workspace_role']`.
-- HTTPS reach from eramba to `slack.com`.
+Collect these before you install the automation. Most items come from whoever manages **Slack**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From a Slack Workspace Owner or Admin
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **An internal Slack app for eramba**, installed in the workspace, with only the bot scopes `users:read` and `users:read.email` (plus `usergroups:read` to list user groups), and token rotation turned off. | "eramba account review" | eramba reads the member list as this app. |
+| 2 | **The app's *Bot User OAuth Token*.** | Starts with `xoxb-` | Needed to sign in to Slack. It works like a password. |
+| 3 | **Only on Enterprise Grid with an organization-level app:** the ID of the workspace to review. | `T0123ABCD` | Slack requires it for organization-level tokens. |
+
+User groups are a paid-plan feature: on a free workspace only the workspace role is listed.
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `slack.com`.
+
+### Keys and passwords
+
+Item 2 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Slack
 

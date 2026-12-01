@@ -61,9 +61,33 @@ Treat every discovered WorkSpaces Personal desktop as potentially processing sen
 
 WorkSpaces uses EBS volume encryption with AWS KMS. This is storage encryption evidence, not guest BitLocker policy. The script reads the actual desktop volume flags rather than inferring encryption from an account default. Key metadata establishes KMS management; it does not independently audit every IAM/key-policy permission, prove successful recovery or impose extra rotation requirements.
 
-## 4. Before you start
+## 4. What you will need
 
-You need WorkSpaces Personal desktops, eramba Enterprise, a PHP 8.4-compatible runner and a disposable audit. If your account has no WorkSpaces, this integration is not applicable. No desktops or encryption settings are created or changed.
+Collect these before you install the automation. Most items come from whoever manages **AWS**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your AWS administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Confirmation that you use Amazon WorkSpaces Personal desktops.** |  | The automation checks the encryption of those desktops. Without WorkSpaces it does not apply. |
+| 2 | **The AWS regions** where your WorkSpaces are. | `eu-west-1`, `us-east-1` | The automation only looks in these regions. |
+| 3 | **A dedicated AWS user for eramba** (an IAM user, not a person's account) with the read-only permissions listed in §5. The key policies of the KMS keys used by the desktops must allow it too. Your AWS administrator can copy the policy from there. | `eramba-automation` | eramba reads AWS as this user. It can only read. |
+| 4 | **An access key** for that user: an *access key ID* and its *secret access key*. | `AKIA…` and a long random text | Needed to sign in to AWS. The secret is shown only once when the key is created. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 5 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 6 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 7 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 8 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `workspaces.<region>.amazonaws.com` and `kms.<region>.amazonaws.com`.
+
+### Keys and passwords
+
+Item 4 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on AWS
 

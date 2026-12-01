@@ -61,9 +61,33 @@ The description gives <what the description shows>.
 | <Review the accounts of an application against this list> | [<Provider> – Accounts](../../<Provider>/<Accounts automation>/README.md) |
 | <Use another source of employees> | [<Other provider> – Current employees](../../<Provider>/<Employees automation>/README.md) |
 
-## 4. Before you start
+## 4. What you will need
 
-Product edition or licence, network reach from eramba, a dedicated read-only identity.
+One table per team, so a reader can forward it to that team. Write for a non-technical reader: plain words, an example and the reason for each item. Number items continuously across tables, and point to §5 for technical details such as permission policies.
+
+Collect these before you install the automation. Most items come from whoever manages **<Product>**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your <Product> administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **A dedicated account for eramba** with the read-only permissions listed in §5. | `eramba@yourcompany.com` | eramba reads <Product> as this account. |
+| 2 | **An API key** for that account. | A long random text | Needed to sign in. |
+| 3 | **Which identifier the application's accounts use** (work email, employee ID…). | Work email | Employees and accounts are matched by this value. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **The Account Review feed of the application** compared with this list, in an Account Review of type *Exits*. | Leavers are found by matching both lists. |
+| 6 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. | |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `<api host>`.
+
+### Keys and passwords
+
+Item 2 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on <Source>
 

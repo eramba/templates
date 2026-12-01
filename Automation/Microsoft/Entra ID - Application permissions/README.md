@@ -83,10 +83,32 @@ Microsoft applications are recognised by the Microsoft organisation that owns th
 | See what each group grants | *Entra ID – Group permissions* (planned) |
 | Find people who left | Pair [Entra ID – Accounts](../Entra%20ID%20-%20Accounts/) with [Entra ID – Current employees](../Entra%20ID%20-%20Current%20employees/) in an Exit review |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()` (**Tools → Actions → Account Review Artifact**).
-- An Entra app registration with `Directory.Read.All` and an administrator who can grant admin consent. If *Entra ID – Accounts* is already set up, its app registration and secrets can be reused.
+Collect these before you install the automation. Most items come from whoever manages **Microsoft Entra**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Microsoft Entra administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **An app registration for eramba** in Microsoft Entra, with these Microsoft Graph *application* permissions and administrator consent: `Directory.Read.All`. | "eramba" | eramba reads Microsoft 365 as this app. All permissions are read-only. |
+| 2 | **The Directory (tenant) ID and the Application (client) ID** of that app registration. | Two IDs like `1a2b3c4d-…` | Needed to sign in to Microsoft. |
+| 3 | **A client secret** for that app registration (its *value*, not its ID). | A long random text | Needed to sign in to Microsoft. It is shown only once. |
+
+If *Entra ID – Accounts* is already installed, its app registration and Secrets already have this permission and can be reused.
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `login.microsoftonline.com` and `graph.microsoft.com`.
+
+### Keys and passwords
+
+Item 3 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Entra ID
 

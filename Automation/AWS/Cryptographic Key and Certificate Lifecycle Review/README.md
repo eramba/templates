@@ -72,12 +72,33 @@ This integration supports automatic rotation evidence for AWS_KMS symmetric keys
 
 Each required evidence category must be nonempty across the selected regions. Use a control scoped to these services; this is not a statement about every cryptographic use in an AWS account.
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise and a disposable audit for installation validation.
-- KMS keys, ACM certificates and ALB/NLB TLS listeners in your chosen regions.
-- Automatic rotation for active AWS_KMS symmetric keys; other rotation mechanisms need a different evidence integration.
-- Read-only identity permitted by both IAM and the relevant KMS key policies.
+Collect these before you install the automation. Most items come from whoever manages **AWS**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your AWS administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **The AWS regions** where your KMS keys, ACM certificates and load balancers are. | `eu-west-1`, `us-east-1` | The automation only looks in these regions. |
+| 2 | **Confirmation of how your KMS keys are rotated.** | AWS automatic rotation | This version only recognises AWS automatic rotation of symmetric keys. Other rotation methods show as failed. |
+| 3 | **A dedicated AWS user for eramba** (an IAM user, not a person's account) with the read-only permissions listed in §5. The key policy of each KMS key must allow it too. Your AWS administrator can copy the policy from there. | `eramba-automation` | eramba reads AWS as this user. It can only read. |
+| 4 | **An access key** for that user: an *access key ID* and its *secret access key*. | `AKIA…` and a long random text | Needed to sign in to AWS. The secret is shown only once when the key is created. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 5 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 6 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 7 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 8 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `kms.<region>.amazonaws.com`, `acm.<region>.amazonaws.com` and `elasticloadbalancing.<region>.amazonaws.com`.
+
+### Keys and passwords
+
+Item 4 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on AWS
 

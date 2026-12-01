@@ -77,9 +77,34 @@ Use this for a control scoped to **AWS Client VPN with AWS Managed Microsoft AD 
 
 The test checks current settings and retained activity, not historic configuration continuity or a live authentication attempt. Session duration is not an idle timeout. Deleted endpoints and other remote-access services are outside discovery. No sessions in the period means insufficient evidence to complete the test. Do not use this result alone for a control covering other remote-access platforms.
 
-## 4. Before you start
+## 4. What you will need
 
-You need eramba Enterprise, AWS Client VPN with Directory Service MFA, connection logging and sufficient retained history. The script reads existing evidence; it does not enable MFA, create logs or connect to the VPN. Choose your regions; no endpoint list is required.
+Collect these before you install the automation. Most items come from whoever manages **AWS**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your AWS administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Confirmation that remote access uses AWS Client VPN** with multi-factor authentication through AWS Directory Service, and that connection logging is on and kept for at least the review window (90 days by default). |  | The automation reads this existing evidence; it does not turn anything on. |
+| 2 | **The AWS regions** where your Client VPN endpoints are. | `eu-west-1`, `us-east-1` | The automation only looks in these regions. |
+| 3 | **Only if some VPN endpoints are allowed split tunnelling:** which ones, and the reference of the approval. | `cvpn-endpoint-0abc…`: change CHG-1234 | Without an approval reference, split tunnelling is reported as a failure. |
+| 4 | **A dedicated AWS user for eramba** (an IAM user, not a person's account) with the read-only permissions listed in §5. Your AWS administrator can copy the policy from there. | `eramba-automation` | eramba reads AWS as this user. It can only read. |
+| 5 | **An access key** for that user: an *access key ID* and its *secret access key*. | `AKIA…` and a long random text | Needed to sign in to AWS. The secret is shown only once when the key is created. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 6 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 7 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 8 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 9 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `ec2.<region>.amazonaws.com`, `ds.<region>.amazonaws.com` and `logs.<region>.amazonaws.com`.
+
+### Keys and passwords
+
+Item 5 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on AWS
 

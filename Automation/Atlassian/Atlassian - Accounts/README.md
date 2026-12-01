@@ -79,11 +79,30 @@ A row shows *that* Ana is in *jira-administrators* or has access to Confluence, 
 | See what each group grants | *Atlassian – Group permissions* (planned) |
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). Suspended and deactivated users of leavers stay listed until deleted |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- An **organization admin** of Atlassian Administration to create the API key (only organization admins can create keys).
-- HTTPS reach from eramba to `api.atlassian.com`.
+Collect these before you install the automation. Most items come from whoever manages **Atlassian**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From an organization admin of Atlassian Administration
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **The Organization ID** (*admin.atlassian.com > Organization settings > API keys*). | `1a2b3c4d-…` | The automation reads the users of this organization. |
+| 2 | **An organization API key *without scopes***, created by an organization admin, with the expiry your policy allows (at most one year). | A long random text | Only organization admins can create it. The reason it has no scopes is explained in §5. |
+| 3 | **Only if you want to review a single product:** which one. | Jira, Confluence | By default users of every product are listed. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `api.atlassian.com`.
+
+### Keys and passwords
+
+Item 2 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Atlassian
 

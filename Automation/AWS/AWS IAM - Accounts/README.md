@@ -82,11 +82,29 @@ A row shows *that* Ana is in *Developers* or has a policy, not what the policy a
 | Review people who sign in to AWS through IAM Identity Center | [AWS IAM Identity Center – Accounts](../AWS%20IAM%20Identity%20Center%20-%20Accounts/) |
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). A leaver's IAM user stays listed until it is deleted |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- A dedicated IAM user (or the one used by the AWS control automations) with an access key.
-- HTTPS reach from eramba to `iam.amazonaws.com`.
+Collect these before you install the automation. Most items come from whoever manages **AWS**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your AWS administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **A dedicated AWS user for eramba** (an IAM user, not a person's account) with the read-only permissions listed in §5 (the AWS managed policy *SecurityAudit* also covers them). Your AWS administrator can copy the policy from there. | `eramba-automation` | eramba reads AWS as this user. It can only read. |
+| 2 | **An access key** for that user: an *access key ID* and its *secret access key*. | `AKIA…` and a long random text | Needed to sign in to AWS. The secret is shown only once when the key is created. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 3 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 4 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `iam.amazonaws.com`.
+
+### Keys and passwords
+
+Item 2 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on AWS
 

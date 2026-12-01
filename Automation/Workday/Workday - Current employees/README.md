@@ -70,11 +70,33 @@ Workday is the better source when HR terminations are what should end access: wh
 | Review the accounts of an application against this list | Any account feed in the [catalogue](../../docs/account-reviews.md), for example [Entra ID – Accounts](../../Microsoft/Entra%20ID%20-%20Accounts/), [Okta – Accounts](../../Okta/Okta%20-%20Accounts/) or [Google Workspace – Accounts](../../Google/Google%20Workspace%20-%20Accounts/) |
 | Use the identity provider as the source of employees | [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- A Workday administrator who can create an Integration System User, an integration system security group, domain security policies and an Advanced custom report.
-- Network access from eramba to your Workday web-services host (for example `wd2-impl-services1.workday.com` or `wd5-services1.myworkday.com`).
+Collect these before you install the automation. Most items come from whoever manages **Workday**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Workday administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **An Integration System User (ISU) for eramba** with view-only access to worker data, set up as in §5. | `ISU_eramba` | eramba reads the report as this user. It cannot sign in to the Workday screens. |
+| 2 | **The user name and password** of that ISU. | `ISU_eramba` and a strong password | Needed to sign in to Workday. |
+| 3 | **A custom report of active workers** with the columns Worker, Employee ID and work email (XML aliases as in §5), published as a web service and shared with the ISU, and its **JSON address**. | `https://wd5-services1.myworkday.com/ccx/service/customreport2/…?format=json` | The automation reads the employee list from this report. |
+| 4 | **Only for a former employees feed:** a second report of terminated workers. |  | Used by a second copy of the automation (see §5). |
+| 5 | **Which identifier the application's accounts use:** work email or Employee ID. | Work email | Employees and accounts are matched by this value. A mismatch makes everyone look like a leaver. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 6 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 7 | **The Account Review feed of the application** whose accounts are compared with this employee list, in an Account Review of type *Exits*. | Leavers are found by matching both lists. |
+| 8 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to your Workday web-services host (for example `wd5-services1.myworkday.com`).
+
+### Keys and passwords
+
+Item 2 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Workday
 

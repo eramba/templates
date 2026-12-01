@@ -95,16 +95,41 @@ Forecasts are checked for completeness, freshness and capacity pressure; model a
 
 Use a control scoped to this technology. This script alone cannot complete an enterprise-wide capacity audit.
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with an available automation slot; PHP 8.4-compatible runner and Composer access.
-- AWS account and regions containing the groups you want this control to cover.
+Collect these before you install the automation. Most items come from whoever manages **AWS**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your AWS administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **The AWS regions** where the Auto Scaling groups are. | `eu-west-1`, `us-east-1` | The automation only looks in these regions. |
+| 2 | **Only if not every Auto Scaling group is in scope:** which ones, by name. | All groups whose name starts with `prod-` | By default every group in those regions is checked. |
+| 3 | **Confirmation that every Auto Scaling group in scope already has** detailed CPU monitoring, a high-CPU alarm with actions, and a predictive scaling policy (*forecast only* is enough). The exact conditions are listed after this table. |  | The automation checks these settings; it never creates or changes them. |
+| 4 | **A dedicated AWS user for eramba** (an IAM user, not a person's account) with the read-only permissions listed in §5. Your AWS administrator can copy the policy from there. | `eramba-automation` | eramba reads AWS as this user. It can only read. |
+| 5 | **An access key** for that user: an *access key ID* and its *secret access key*. | `AKIA…` and a long random text | Needed to sign in to AWS. The secret is shown only once when the key is created. |
+| 6 | **Optional: a read-only role** for that user to assume, with its address (ARN) and External ID, if your policy requires roles. | `arn:aws:iam::123456789012:role/eramba-audit` | Each call then uses short-lived credentials. |
+
+Conditions for item 3, checked by the automation:
+
 - EC2 detailed monitoring that publishes CPUUtilization with the AutoScalingGroupName dimension. Enough history for your selected window; newly created groups may fail until history accumulates.
 - At least one static high CPU alarm per group: AWS/EC2, CPUUtilization, exactly the AutoScalingGroupName dimension, Average or Maximum, greater-than or greater-than-or-equal, numeric threshold in (0,100], period and evaluation count above zero, actions enabled and present. Metric-math/composite alarms do not establish coverage in this version.
 - An enabled EC2 Auto Scaling predictive policy per group. ForecastOnly is sufficient and does not itself launch instances. AWS needs at least 24 hours of data to create forecasts; 14 days improves accuracy. Missing forecasts cause Failed, not a guessed forecast.
-- Read-only credentials (§5), configured regions and HTTPS access to regional Auto Scaling, CloudWatch and optional STS endpoints.
 
-Defaults discover all groups; only connection details and regions need initial configuration. Missing infrastructure or evidence produces Failed. Reference thresholds are adjustable and are not mandated by the template.
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 7 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 8 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 9 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 10 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `autoscaling.<region>.amazonaws.com` and `monitoring.<region>.amazonaws.com` (plus `sts.<region>.amazonaws.com` if you use a role).
+
+### Keys and passwords
+
+Item 5 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on AWS
 

@@ -69,11 +69,23 @@ The assessment is created through the API, not with `addObjectMacro()`, because 
 
 It only runs when a supplier is created. Suppliers that already existed, suppliers created without contact and suppliers whose *Requires Online Assessment* changes later are not launched automatically: send their assessment by hand, or run the automation on them with *Test* (§6).
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise, with the questionnaire and the GRC group from the guide.
-- The Third Party custom field *Requires Online Assessment* (dropdown: Undefined, Yes, No), filled by [Finance Supplier Onboarding](../../Google/Finance%20Supplier%20Onboarding/).
-- An eramba user with *Allow APIs* that can read Third Parties and create Online Assessments, plus an API token for it.
+Collect these before you install the automation. Everything comes from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 1 | **eramba Enterprise**, with the questionnaire and the *GRC* group from the guide, and the ID of the Third Party type used for suppliers (usually 2). |  |
+| 2 | **The Third Party field *Requires Online Assessment*** (dropdown: Undefined, Yes, No), filled by [Finance Supplier Onboarding](../../Google/Finance%20Supplier%20Onboarding/). | The automation launches assessments for the suppliers marked Yes. |
+| 3 | **The address you use to open eramba** in the browser. It must start with `https://`. | The automation calls the eramba API at this address. |
+| 4 | **An eramba user for the integration** with *Allow APIs* turned on and permission to read Third Parties, questionnaires, groups and Online Assessments, and create Online Assessments, plus an **API token** for that user. | The automation reads and saves eramba data through the eramba API as this user. |
+| 5 | **An eramba administrator** to install it: store the token (Secret) and add the automation. |  |
+
+### Keys and passwords
+
+Item 4 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on the target system
 

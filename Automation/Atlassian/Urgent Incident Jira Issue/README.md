@@ -72,12 +72,41 @@ The key is saved with `editObjectMacro()`, because the automation lives in *Secu
 
 It only runs when an incident is created. An existing incident changed to Urgent later is not sent to Jira: add the same automation to an update notification, or run it on that incident with *Test* (§6).
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise.
-- The incident custom fields from the guide: *Incident Priority* (dropdown: Normal, Urgent) and *Jira Issue Key* (short text, left empty).
-- An eramba user with *Allow APIs* that can read and edit Security Incidents, plus an API token for it.
-- A Jira Cloud project where the response team works, and an Atlassian account that can create issues in it.
+Collect these before you install the automation. Most items come from whoever manages **Jira**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Jira administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Your Jira web address.** It must be Jira **Cloud** (an address ending in `.atlassian.net`). Jira Server or Data Center (installed on your own servers) will not work. | `https://yourcompany.atlassian.net` | So eramba knows where to create tickets. |
+| 2 | **The Jira project** where the tickets should go, and its short **project key**. | Project "Security Response", key `SEC` | The tickets are created there. |
+| 3 | **The ticket type** to use in that project. | `Task` (the default), `Incident`, `Bug` | Each ticket is created with this type. |
+| 4 | **Confirmation that a ticket can be created with only a title and a description.** If the project forces other fields (component, team, due date…), the script must be adapted (§10). | "No other mandatory fields" | Otherwise Jira rejects the ticket. The project must also accept *labels*: one is used to avoid duplicate tickets. |
+| 5 | **A Jira user account for eramba**, ideally a dedicated one (a "service account"), not a person's account. It must be able to **see and create tickets** in that project. | `eramba-bot@yourcompany.com` | eramba acts as this user. If it is a person's account, tickets stop when that person leaves. |
+| 6 | **The email address** of that account. | `eramba-bot@yourcompany.com` | Needed to sign in to Jira. |
+| 7 | **An API token** for that account. It works like a password made only for this integration. | A long random text | Needed to sign in to Jira. |
+| 8 | **Only if the token is a "token with scopes"** (always the case for Atlassian service accounts): the site's **Cloud ID**, and the token must have the permissions to read and write Jira work (`read:jira-work` and `write:jira-work`). | `1a2b3c4d-…` (36 characters) | Atlassian requires it for this kind of token. It is **not** the Organization ID. |
+
+Atlassian's own instructions: [Manage API tokens](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/) and [API tokens for service accounts](https://support.atlassian.com/user-management/docs/manage-api-tokens-for-service-accounts/).
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 9 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 10 | **The address you use to open eramba** in the browser. It must start with `https://`. | The automation reads the incident through it, and the Jira ticket links back to it. |
+| 11 | **An eramba user for the integration** with *Allow APIs* turned on and permission to view and edit Security Incidents, plus an **API token** for that user. | The automation reads and saves eramba data through the eramba API as this user. |
+| 12 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and turn on the notification that starts it. |  |
+
+The installation also needs the incident custom fields *Incident Priority* (dropdown: Normal, Urgent) and *Jira Issue Key* (short text, left empty), as the guide describes.
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `*.atlassian.net` and `api.atlassian.com`.
+
+### Keys and passwords
+
+Items 7 and 11 work like passwords. Store them only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send them by email or chat**. If someone else installs the automation for you, share them through a password manager, or type them into eramba yourself.
 
 ## 5. Setup on the target system
 

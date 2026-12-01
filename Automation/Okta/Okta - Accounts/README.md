@@ -78,11 +78,30 @@ A row shows *that* Ana is in *Engineering* or has an application, not what those
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). Deactivated Okta accounts of leavers stay listed until deleted |
 | See what someone can do inside an application, such as Salesforce | That application's own automation, if there is one in the [catalogue](../../docs/account-reviews.md), for example [Salesforce](../../Salesforce/Salesforce%20-%20Accounts/) |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- An Okta administrator account dedicated to eramba with the **Read-only Administrator** role, and an API token created by that account.
-- HTTPS reach from eramba to your Okta org.
+Collect these before you install the automation. Most items come from whoever manages **Okta**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Okta administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Your Okta address**, not the `-admin` one. | `https://yourcompany.okta.com` | The automation reads users there. |
+| 2 | **A dedicated Okta account for eramba** with the *Read-only Administrator* role. | `eramba@yourcompany.com` | eramba reads as this account and can change nothing. |
+| 3 | **An API token created by that account** (*Security > API > Tokens*). | A long random text | Needed to sign in to Okta. It expires after 30 days without use; the automation's regular runs keep it active. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to your Okta address.
+
+### Keys and passwords
+
+Item 3 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Okta
 
