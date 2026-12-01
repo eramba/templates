@@ -80,12 +80,30 @@ A row shows *that* Ana is in *finance@example.com* or holds *User Management Adm
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). Suspended and archived accounts of leavers stay listed until deleted |
 | See what someone can do inside an application, such as Salesforce | That application's own automation, if there is one in the [catalogue](../../docs/account-reviews.md), for example [Salesforce](../../Salesforce/Salesforce%20-%20Accounts/) |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- A Google Cloud project where you can enable the Admin SDK API and create a service account, and a super admin to authorize domain-wide delegation once.
-- A Workspace administrator account for the script to act as (`DELEGATED_ADMIN_EMAIL`), with read access to users, groups and admin roles of the whole customer.
-- HTTPS reach from eramba to `oauth2.googleapis.com` and `admin.googleapis.com`.
+Collect these before you install the automation. Most items come from whoever manages **Google Workspace**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Google Workspace administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **A Google Cloud service account** in a project with the **Admin SDK API** enabled, and a **JSON key** for it. | A `.json` file | Needed to sign in to Google. The key works like a password. |
+| 2 | **Domain-wide delegation** for that service account, authorised once by a **super admin** with only these read-only scopes: those listed in §5. |  | Lets the service account read the directory on behalf of the administrator below. |
+| 3 | **A Workspace administrator account** for the automation to act as, able to read users, groups and admin roles of the whole organization. A dedicated account with a custom read-only admin role is better than a super admin. | `eramba-reader@yourcompany.com` | The automation sees exactly what this administrator can see. An admin limited to some organizational units gives an incomplete list without any error. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `oauth2.googleapis.com` and `admin.googleapis.com`.
+
+### Keys and passwords
+
+Item 1 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Google Workspace
 

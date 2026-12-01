@@ -80,11 +80,32 @@ A row shows *that* Ana holds *itil*, not what that role allows.
 | See what each role grants | *ServiceNow – Role permissions* (planned) |
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). Inactive users of leavers stay listed until deleted |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- A ServiceNow administrator (`admin`, plus `oauth_admin` for OAuth) who can create an integration user and an OAuth application.
-- The instance host, e.g. `example.service-now.com` (also accepted: `*.servicenowservices.com`). Custom instance URLs need the script's host check adjusted.
+Collect these before you install the automation. Most items come from whoever manages **ServiceNow**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your ServiceNow administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Your instance address.** | `yourcompany.service-now.com` | The automation reads users there. Custom instance addresses need a change in the script. |
+| 2 | **A dedicated integration user** with *Web service access only* and read-only access to users, roles and groups (for example the roles `user_admin` and `snc_read_only`, see §5). | `integration.eramba` | eramba reads as this user and can change nothing. |
+| 3 | **An OAuth client ID and client secret** (client credentials) linked to that user. | Two long random texts | Needed to sign in to ServiceNow. The secret works like a password. |
+
+If OAuth is not allowed in your instance, the integration user's user name and password can be used instead of item 3. That password must be handled like item 3.
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to your instance address.
+
+### Keys and passwords
+
+Item 3 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on ServiceNow
 

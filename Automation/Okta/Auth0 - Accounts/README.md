@@ -78,11 +78,30 @@ A row shows *that* Ana has the *Editor* role, not what that role allows in each 
 | See what each Auth0 role allows | Not covered by any automation yet. Roles show what a person was granted in Auth0, not how each application uses them |
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). Choose `USER_KEY` so both feeds hold the same value, usually the work email |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- An Auth0 tenant administrator who can create a machine-to-machine application.
-- The tenant's **canonical domain** (e.g. `example.eu.auth0.com`), not a custom domain: the Management API is only served there.
+Collect these before you install the automation. Most items come from whoever manages **Auth0**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Auth0 tenant administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **The tenant's own Auth0 domain**, not a custom domain. | `yourcompany.eu.auth0.com` | The Management API is only available on that domain. |
+| 2 | **A Machine to Machine application for eramba**, authorised for the *Auth0 Management API* with only the read scopes listed in §5. | "eramba account review" | eramba reads users and roles as this application. |
+| 3 | **The application's Client ID and Client Secret.** | Two long random texts | Needed to sign in to Auth0. The secret works like a password. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to your Auth0 domain.
+
+### Keys and passwords
+
+Item 3 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Auth0
 

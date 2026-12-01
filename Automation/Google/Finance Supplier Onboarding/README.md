@@ -79,13 +79,40 @@ New supplier accounts are active, use magic-link access (no local password) and 
 
 Only rows with a supplier name are read. Rows removed from the sheet are not deleted or disabled in eramba. If a contact email changes in the sheet, the existing Third Party is not updated, because the script never edits existing records except to store a missing Finance Supplier ID.
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise, with the configuration from the guide's *Implementation* chapter.
-- The Third Party custom field *Finance Supplier ID* (text) is in the view, and the Finance sheet has a matching *Supplier ID* column.
-- The Third Party custom field *Requires Online Assessment* (dropdown: Undefined, Yes, No), filled from the sheet's *Requies OA* column.
-- Groups *No Allowed Permissions*, *Suppliers* and *GRC* exist.
-- An eramba user with *Allow APIs* that can create users and edit Third Parties, plus an API token for it.
+Collect these before you install the automation. Most items come from whoever manages **Google**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From whoever manages the Finance supplier sheet
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **The address of the Finance supplier sheet** in Google Sheets, and the name of the tab that holds the list. | `https://docs.google.com/spreadsheets/d/…/edit`, tab `Sheet1` | The automation reads the suppliers from it. |
+| 2 | **Confirmation of the column names** of the sheet: Supplier Name, Type, Supplier Contact Name, Supplier Contact Surname, Supplier Contact Email, Supplier ID and Requies OA. |  | The columns are found by name. Different names must be set in the variables (§7). |
+| 3 | **The sheet shared as *Viewer*** with the email address of the Google service account (next table). | `eramba@yourproject.iam.gserviceaccount.com` | The automation can then read it, and nothing else. |
+
+### From your Google Cloud administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 4 | **A Google Cloud service account** in a project with the Google Sheets API enabled, and a **JSON key** for it. | A `.json` file | Needed to sign in to Google. The key works like a password. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 5 | **eramba Enterprise**, with the configuration of the guide's *Implementation* chapter. |  |
+| 6 | **The address you use to open eramba** in the browser. It must start with `https://`. | The automation calls the eramba API at this address. |
+| 7 | **An eramba user for the integration** with *Allow APIs* turned on and permission to create users and edit Third Parties, plus an **API token** for that user. | The automation reads and saves eramba data through the eramba API as this user. |
+| 8 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation. |  |
+
+The installation also needs the Third Party custom fields *Finance Supplier ID* (text) and *Requires Online Assessment* (dropdown: Undefined, Yes, No), and the groups *No Allowed Permissions*, *Suppliers* and *GRC*, as the guide describes.
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `oauth2.googleapis.com` and `sheets.googleapis.com`.
+
+### Keys and passwords
+
+Items 4 and 7 work like passwords. Store them only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send them by email or chat**. If someone else installs the automation for you, share them through a password manager, or type them into eramba yourself.
 
 ## 5. Setup on Google
 

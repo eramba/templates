@@ -67,10 +67,35 @@ Entra is the source of truth here because it is where access is removed. When so
 | Review the accounts of an application against this list | Any account feed in the [catalogue](../../docs/account-reviews.md), for example [Entra ID – Accounts](../Entra%20ID%20-%20Accounts/), [Okta – Accounts](../../Okta/Okta%20-%20Accounts/) or [Google Workspace – Accounts](../../Google/Google%20Workspace%20-%20Accounts/) |
 | Use HR as the source of employees | [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/) |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- An Entra app registration with `User.Read.All` (and `GroupMember.Read.All` when `GROUP_ID` is used), or the one used by the [Entra ID accounts feed](../Entra%20ID%20-%20Accounts/), which already has `Directory.Read.All`.
+Collect these before you install the automation. Most items come from whoever manages **Microsoft Entra**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Microsoft Entra administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **An app registration for eramba** in Microsoft Entra, with these Microsoft Graph *application* permissions and administrator consent: `User.Read.All`, plus `GroupMember.Read.All` if you use a group (item 4). | "eramba" | eramba reads Microsoft 365 as this app. All permissions are read-only. |
+| 2 | **The Directory (tenant) ID and the Application (client) ID** of that app registration. | Two IDs like `1a2b3c4d-…` | Needed to sign in to Microsoft. |
+| 3 | **A client secret** for that app registration (its *value*, not its ID). | A long random text | Needed to sign in to Microsoft. It is shown only once. |
+| 4 | **Only if not every enabled user is an employee:** the group that holds your employees, or confirmation that employees have an Employee ID. | "All employees" | By default every enabled member user is treated as an employee. |
+| 5 | **Which identifier the application's accounts use:** work email, user principal name or object ID. | Work email | Employees and accounts are matched by this value. A mismatch makes everyone look like a leaver. |
+
+If *Entra ID – Accounts* is already installed, its app registration and Secrets can be reused: it already has `Directory.Read.All`.
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 6 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 7 | **The Account Review feed of the application** whose accounts are compared with this employee list, in an Account Review of type *Exits*. | Leavers are found by matching both lists. |
+| 8 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `login.microsoftonline.com` and `graph.microsoft.com`.
+
+### Keys and passwords
+
+Item 3 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Entra ID
 

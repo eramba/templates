@@ -81,12 +81,32 @@ A GitHub login is not an email and GitHub never returns a member's work email. E
 | See what someone can do in GitHub | The organization role sits on the account itself, so this account review already shows it. Repository access through teams is not read by any automation yet |
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). See the note about keys in §2 |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- HTTPS reach from eramba to `api.github.com`.
-- Either a **GitHub App** installed on every listed organization (recommended: no user seat, one-hour tokens), or a **personal access token** of a dedicated account.
-- The list of organization logins, as in `https://github.com/<org>`.
+Collect these before you install the automation. Most items come from whoever manages **GitHub**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From an owner of your GitHub organizations
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **The names of the organizations** to review, as in `https://github.com/<organization>`. | `yourcompany`, `yourcompany-labs` | The automation lists the members of each one (up to 20). |
+| 2 | **A GitHub App for eramba** (recommended) with only *Organization permissions > Members: Read-only*, installed on each of those organizations. | "eramba account review" | An app uses no paid seat and its access expires after one hour. |
+| 3 | **The app's Client ID and a private key** (a `.pem` file generated in the app settings). | `Iv23li…` and a `.pem` file | Needed to sign in to GitHub as the app. |
+
+Instead of an app (items 2 and 3) you can use a personal access token of a dedicated account that is an **owner** of the organizations: a classic token with only `read:org` (authorized for SAML SSO where your organizations enforce it), or a fine-grained token with only *Members: Read-only* (one organization per token). See §5. That token is a password too.
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 5 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `api.github.com`.
+
+### Keys and passwords
+
+Item 3 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on GitHub
 

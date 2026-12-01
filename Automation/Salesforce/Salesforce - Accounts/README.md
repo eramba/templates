@@ -80,11 +80,31 @@ A row shows *that* Ana has the *Standard User* profile and a permission set, not
 | See what each permission set grants | *Salesforce – Permission set permissions* (planned) |
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). Inactive users of leavers stay listed as inactive |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- A Salesforce administrator who can create an external client app (or connected app) and an integration user.
-- The org's **My Domain** host, e.g. `example.my.salesforce.com` (sandboxes: `example--uat.sandbox.my.salesforce.com`), from **Setup → My Domain**. The client credentials flow only works on the My Domain host, not on `login.salesforce.com`.
+Collect these before you install the automation. Most items come from whoever manages **Salesforce**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Salesforce administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Your My Domain address** (*Setup > My Domain*). | `yourcompany.my.salesforce.com` | Sign-in only works on that address, not on `login.salesforce.com`. |
+| 2 | **A dedicated integration user** with only *API Enabled*, *View Setup and Configuration* and *View All Users*, and no write permission. | `eramba@yourcompany.com.integration` | eramba reads every user, profile and permission set as this user. |
+| 3 | **An external client app** (or connected app) with the *client credentials* flow, the `api` scope, and *Run As* set to that user. See §5. | "eramba account review" | Lets eramba sign in without a person present. |
+| 4 | **The app's consumer key and consumer secret.** | Two long random texts | Needed to sign in to Salesforce. The secret works like a password. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 5 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 6 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to your My Domain address.
+
+### Keys and passwords
+
+Item 4 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Salesforce
 

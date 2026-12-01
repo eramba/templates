@@ -66,9 +66,35 @@ Windows, macOS and Linux are outside this mobile-device control. Disabled direct
 
 The MDM enrollment and certificate configuration provides the native remote-wipe configuration evidence; the script does not assess every Intune restriction policy. It reports current device compliance status as context, without imposing unrelated compliance rules.
 
-## 4. Before you start
+## 4. What you will need
 
-You need active Intune licensing, an Entra tenant, managed mobile devices and eramba Enterprise. Confirm that the directory and Intune inventories cover your control scope. Use a disposable audit without an existing result for validation.
+Collect these before you install the automation. Most items come from whoever manages **Microsoft**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Microsoft 365 administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Confirmation that mobile devices are managed with Intune** (active licences). |  | The automation compares the devices in Entra ID with those managed by Intune. |
+| 2 | **An app registration for eramba** in Microsoft Entra, with these Microsoft Graph *application* permissions and administrator consent: `Device.Read.All`, `DeviceManagementManagedDevices.Read.All` and `DeviceManagementServiceConfig.Read.All`. | "eramba" | eramba reads Microsoft 365 as this app. All permissions are read-only. |
+| 3 | **The Directory (tenant) ID and the Application (client) ID** of that app registration. | Two IDs like `1a2b3c4d-…` | Needed to sign in to Microsoft. |
+| 4 | **A client secret** for that app registration (its *value*, not its ID). | A long random text | Needed to sign in to Microsoft. It is shown only once. |
+
+If another Entra automation is already installed, its app registration and Secrets can be reused: add the missing permissions to it. Only the Microsoft public cloud is supported (not national or government clouds).
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 5 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 6 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 7 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 8 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `login.microsoftonline.com` and `graph.microsoft.com`.
+
+### Keys and passwords
+
+Item 4 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Microsoft
 

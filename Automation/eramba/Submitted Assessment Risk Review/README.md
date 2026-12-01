@@ -78,12 +78,30 @@ It then saves:
 
 The level and conclusion, from AI or from the rule, are a proposal for the assessor, not the review itself. The assessor confirms or changes them when reviewing the assessment. Questionnaire answers are sent to the AI provider (OpenAI or Anthropic), so confirm that your data-processing terms allow this before you create the Secret. Attachments uploaded by the supplier are not read.
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise, with the custom fields from the guide. *Post Assessment Risk Level* and the Third Party dropdown *Risk Profile* must include the options Undefined, Low, Medium and High. The Third Party also needs a *Date* custom field *Last Reviewed*.
-- An Online Assessment custom field *Automated Review Conclusion* of type *Paragraph*, which holds the conclusion.
-- An eramba user with *Allow APIs* that can edit Online Assessments and Third Parties, plus an API token for it.
-- Optional: an OpenAI or Anthropic API key restricted to this use.
+Collect these before you install the automation. Everything comes from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 1 | **eramba Enterprise**, with the custom fields from the guide: *Post Assessment Risk Level* and the Third Party dropdown *Risk Profile* (both with Undefined, Low, Medium, High), the Third Party date *Last Reviewed*, and the Online Assessment paragraph *Automated Review Conclusion*. | The automation saves its review in these fields. |
+| 2 | **The address you use to open eramba** in the browser. It must start with `https://`. | The automation calls the eramba API at this address. |
+| 3 | **An eramba user for the integration** with *Allow APIs* turned on and permission to edit Online Assessments and Third Parties, plus an **API token** for that user. | The automation reads and saves eramba data through the eramba API as this user. |
+| 4 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation. |  |
+
+### Optional: from whoever manages your AI provider
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 5 | **An OpenAI API key** (or an Anthropic one), restricted to this use. | Starts with `sk-` | Used to write the review. Without it, a simple score rule is used instead. Supplier answers are sent to this provider: confirm your data-processing terms allow it. |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `api.openai.com` or `api.anthropic.com`, only if you use the AI review.
+
+### Keys and passwords
+
+Items 3 and 5 work like passwords. Store them only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send them by email or chat**. If someone else installs the automation for you, share them through a password manager, or type them into eramba yourself.
 
 ## 5. Setup on the AI provider (optional)
 

@@ -64,9 +64,31 @@ The codes in square brackets are <Provider>'s internal identifiers. They keep tw
 | <Review another part of this product> | [<Other automation>](../<Other automation>/README.md) |
 | <Compare with the people who work here today> | [<Provider> – Current employees](../../<Provider>/<Employees automation>/README.md) |
 
-## 4. Before you start
+## 4. What you will need
 
-Product edition or licence, network reach from eramba, a dedicated read-only identity.
+One table per team, so a reader can forward it to that team. Write for a non-technical reader: plain words, an example and the reason for each item. Number items continuously across tables, and point to §5 for technical details such as permission policies.
+
+Collect these before you install the automation. Most items come from whoever manages **<Product>**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your <Product> administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **A dedicated account for eramba** with the read-only permissions listed in §5. | `eramba@yourcompany.com` | eramba reads <Product> as this account. |
+| 2 | **An API key** for that account. | A long random text | Needed to sign in. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 3 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 4 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. | |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `<api host>`.
+
+### Keys and passwords
+
+Item 2 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on <Product>
 

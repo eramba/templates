@@ -71,11 +71,28 @@ You choose which kinds are listed with `ROLES` (§7). With none, only the member
 | See what someone can do in OpenAI | In OpenAI, permissions sit on the account itself (its organization role and project roles), so this account review already shows them |
 | Find people who left | Pair this feed with an employee list in an Exit review, for example [Entra ID – Current employees](../../Microsoft/Entra%20ID%20-%20Current%20employees/) or [Workday – Current employees](../../Workday/Workday%20-%20Current%20employees/). A leaver's membership stays listed until it is removed from the organization |
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with the Account Review Feeds automation helper `writeAccountReviewArtifact()`.
-- An **Organization Owner** of the OpenAI API Platform organization, to create the Admin API key.
-- HTTPS reach from eramba to `api.openai.com`.
+Collect these before you install the automation. Most items come from whoever manages **OpenAI**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From an Owner of your OpenAI API organization
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **An Admin API key** of the organization, created by an *Organization Owner* (*Settings > Organization > Admin keys*). If offered, give it read access only to users and projects. | Starts with `sk-admin-` | Only Admin keys can list members and projects. Treat it as highly sensitive. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 2 | **eramba Enterprise**, on a version where Account Reviews can take their accounts from an automation (Account Review Feeds). | The automation sends its list to an Account Review feed. |
+| 3 | **An eramba administrator** to install it: store the keys (Secrets), add the automation and create the Account Review feed. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `api.openai.com`.
+
+### Keys and passwords
+
+Item 1 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on OpenAI
 

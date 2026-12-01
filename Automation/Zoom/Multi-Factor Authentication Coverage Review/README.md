@@ -64,9 +64,32 @@ The export demonstrates enforcement configuration, not individual factor enrollm
 
 If no active users are returned, or any check needs review, evidence and a pending comment are saved without a final audit result or execution dates. Otherwise the configured scope passes. No exception is approved automatically.
 
-## 4. Before you start
+## 4. What you will need
 
-Use a paid Zoom account with account settings API access, eramba Enterprise, a PHP 8.4-compatible runner and a disposable audit. Confirm your app can read the whole account, not only selected groups. Review alternative authentication paths before relying on automatic completion.
+Collect these before you install the automation. Most items come from whoever manages **Zoom**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Zoom account owner or admin
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **A paid Zoom account.** |  | The account settings this control reads are only available on paid plans. |
+| 2 | **A Server-to-Server OAuth app for eramba**, activated, with only the read scopes `account:read:settings:admin` and `user:read:list_users:admin`, able to read the whole account. | "eramba MFA review" | eramba reads settings and users as this app. |
+| 3 | **The app's Account ID, Client ID and Client secret.** | Three random texts | Needed to sign in to Zoom. The secret works like a password. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 5 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 6 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 7 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `zoom.us` and `api.zoom.us`.
+
+### Keys and passwords
+
+Item 3 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Zoom
 

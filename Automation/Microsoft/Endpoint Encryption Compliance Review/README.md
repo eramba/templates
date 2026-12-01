@@ -68,12 +68,35 @@ Passed requires every mandatory check to pass. Encryption gaps, missing/stale ev
 
 The result relies on Intune's reported device encryption status and OS-volume key escrow. It does not inspect every disk, establish recovery-key access governance or perform a recovery test. Review documented exceptions and compensating controls before completing a pending audit. The script neither approves nor rejects them automatically.
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise and a disposable audit for installation validation.
-- Active Intune licensing and Windows devices reporting to Intune.
-- Entra-escrowed BitLocker recovery keys.
-- Entra directory inventory maintained as a source independent of the encryption report.
+Collect these before you install the automation. Most items come from whoever manages **Microsoft**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Microsoft 365 administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Confirmation that Windows devices are managed with Intune** (active licences) and that their BitLocker recovery keys are stored in Entra ID. |  | The automation reads encryption status from Intune and checks the keys in Entra ID. |
+| 2 | **An app registration for eramba** in Microsoft Entra, with these Microsoft Graph *application* permissions and administrator consent: `Device.Read.All`, `DeviceManagementManagedDevices.Read.All` and `BitlockerKey.ReadBasic.All`. | "eramba" | eramba reads Microsoft 365 as this app. All permissions are read-only. |
+| 3 | **The Directory (tenant) ID and the Application (client) ID** of that app registration. | Two IDs like `1a2b3c4d-…` | Needed to sign in to Microsoft. |
+| 4 | **A client secret** for that app registration (its *value*, not its ID). | A long random text | Needed to sign in to Microsoft. It is shown only once. |
+
+If another Entra automation is already installed, its app registration and Secrets can be reused: add the missing permissions to it. Only the Microsoft public cloud is supported (not national or government clouds).
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 5 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 6 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 7 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 8 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `login.microsoftonline.com` and `graph.microsoft.com`.
+
+### Keys and passwords
+
+Item 4 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Intune
 

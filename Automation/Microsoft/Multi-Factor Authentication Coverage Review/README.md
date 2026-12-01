@@ -65,12 +65,35 @@ Passed requires every mandatory check to pass. Missing/unsupported evidence prod
 
 This version proves a strict all-users/all-resources policy without exceptions. It does not combine conditional policies to infer equivalent coverage, accept report-only mode or infer enforcement from registered factors. Security Defaults and per-user MFA do not establish coverage in this version. Existing exceptions need separate review of their compensating controls; they are reported as unproven coverage, not silently accepted. An approved exception may therefore prevent an automatic Passed result.
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise and a disposable audit for installation validation.
-- Entra Conditional Access licensing and an application registration in your tenant.
-- Your in-scope applications authenticate through Entra; review local-login alternatives separately.
-- No manual application list is needed: discovery includes enabled application service principals.
+Collect these before you install the automation. Most items come from whoever manages **Microsoft Entra**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Microsoft Entra administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Confirmation that you have Conditional Access** (Entra ID P1 or higher) and that your applications sign in through Entra ID. |  | The automation reads your Conditional Access policies. Applications with their own local login are not covered. |
+| 2 | **An app registration for eramba** in Microsoft Entra, with these Microsoft Graph *application* permissions and administrator consent: `Policy.Read.All` and `Application.Read.All`. | "eramba" | eramba reads Microsoft 365 as this app. All permissions are read-only. |
+| 3 | **The Directory (tenant) ID and the Application (client) ID** of that app registration. | Two IDs like `1a2b3c4d-…` | Needed to sign in to Microsoft. |
+| 4 | **A client secret** for that app registration (its *value*, not its ID). | A long random text | Needed to sign in to Microsoft. It is shown only once. |
+
+If another Entra automation is already installed, its app registration and Secrets can be reused: add the missing permissions to it. Only the Microsoft public cloud is supported (not national or government clouds).
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 5 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 6 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 7 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 8 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `login.microsoftonline.com` and `graph.microsoft.com`.
+
+### Keys and passwords
+
+Item 4 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Entra ID
 

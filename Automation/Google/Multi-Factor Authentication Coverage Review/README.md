@@ -61,9 +61,32 @@ Directory supplies an identity/configuration export, not an inventory of every e
 
 Federated SSO, app passwords, OAuth/API access, service accounts and systems outside Google-native user sign-in are not evaluated. Do not attach this script alone to an organization-wide MFA control. Directory settings do not prove a particular authentication event used MFA or establish the strength of its factors. The export reflects current configuration, not uninterrupted enforcement throughout the year.
 
-## 4. Before you start
+## 4. What you will need
 
-Use eramba Enterprise with a PHP 8.4-compatible runner, Composer access and a disposable audit. Establish the scope above and confirm the Directory identity can list all users, including all domains and organizational units. Selective permissions may silently reduce visibility.
+Collect these before you install the automation. Most items come from whoever manages **Google Workspace**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your Google Workspace administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **A Google Cloud service account** in a project with the **Admin SDK API** enabled, and a **JSON key** for it. | A `.json` file | Needed to sign in to Google. The key works like a password. |
+| 2 | **Domain-wide delegation** for that service account, authorised once by a **super admin** with only these read-only scopes: `https://www.googleapis.com/auth/admin.directory.user.readonly`. |  | Lets the service account read the directory on behalf of the administrator below. |
+| 3 | **A Workspace administrator account** for the automation to act as, able to read every user, in every domain and organizational unit. A dedicated account with a custom read-only admin role is better than a super admin. | `eramba-reader@yourcompany.com` | The automation sees exactly what this administrator can see. An admin limited to some organizational units gives an incomplete list without any error. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 4 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 5 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 6 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 7 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `oauth2.googleapis.com`, `admin.googleapis.com` and `www.googleapis.com`.
+
+### Keys and passwords
+
+Item 1 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on Google
 

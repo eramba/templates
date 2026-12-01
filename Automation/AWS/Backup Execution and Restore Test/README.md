@@ -111,15 +111,40 @@ Known in-progress jobs are recorded but do not count as completed jobs. Unknown 
 
 Automatic scope is refreshed on every run. If you supply an explicit sample, review it when critical systems change. The script checks existing AWS Backup evidence; it does not perform backups or launch restore tests. Restore evidence must remain available for the selected window. Policy-only requirements such as off-site copies, vault access and encryption are outside this audit's test methodology.
 
-## 4. Before you start
+## 4. What you will need
 
-- eramba Enterprise with an available automation slot.
-- Backups and restore tests managed by AWS Backup.
-- Connection details and regions. Restore scope is discovered automatically; an explicit sample is optional.
-- Default RPO of 24 hours and RTO of 240 minutes, adjustable to your agreed recovery objectives.
-- Read-only AWS permissions listed in §5.2.
-- Connectivity to `backup.<region>.amazonaws.com`, `sts.<region>.amazonaws.com` and, when using tag filters, `tagging.<region>.amazonaws.com` on HTTPS.
-- A test control/audit for installation validation before enabling scheduled execution.
+Collect these before you install the automation. Most items come from whoever manages **AWS**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your AWS administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **Confirmation that your backups and restore tests run in AWS Backup.** |  | The automation reads the backup and restore history from AWS Backup only. |
+| 2 | **The AWS regions** where AWS Backup is used. | `eu-west-1`, `us-east-1` | The automation only looks in these regions. |
+| 3 | **Only if not every backed-up resource is in scope:** which ones, by resource type or tag. | Only RDS databases; tag `Backup=yes` | By default every resource protected by AWS Backup is checked. |
+| 4 | **A read-only role and a dedicated user** that can only use that role, set up as in §5, with the role's address (ARN) and its External ID. | `arn:aws:iam::123456789012:role/eramba-backup-audit` | Every AWS call then uses credentials that expire after 15 minutes. |
+| 5 | **An access key** for that user: an *access key ID* and its *secret access key*. | `AKIA…` and a long random text | Needed to sign in to AWS. The secret is shown only once when the key is created. |
+
+### From the owner of the backup control
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 6 | **Your recovery objectives:** the maximum data loss (RPO) and the maximum restore time (RTO) you have agreed. | 24 hours and 240 minutes (the defaults) | Every backup and restore test is compared with them. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 7 | **eramba Enterprise.** Automations are not available in other editions. |  |
+| 8 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 9 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 10 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. |  |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `backup.<region>.amazonaws.com` and `sts.<region>.amazonaws.com` (plus `tagging.<region>.amazonaws.com` if you select resources by tag).
+
+### Keys and passwords
+
+Item 5 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on AWS
 

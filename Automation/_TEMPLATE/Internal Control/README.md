@@ -46,9 +46,33 @@ List each check and its passing/failing conditions. Distinguish a completed fail
 
 Map every methodology requirement to implementation or an explicit gap. Define population, sampling, exceptions and unsupported cases. Describe how mandatory manual work remains pending.
 
-## 4. Before you start
+## 4. What you will need
 
-List prerequisites, licensing, source systems, scope and required connectivity.
+One table per team, so a reader can forward it to that team. Write for a non-technical reader: plain words, an example and the reason for each item. Number items continuously across tables, and point to §5 for technical details such as permission policies.
+
+Collect these before you install the automation. Most items come from whoever manages **<Product>**, the rest from whoever manages **eramba**. If someone else installs it for you, this is the list they will ask you for.
+
+### From your <Product> administrator
+
+| # | What you need | Example | Why |
+|---|---|---|---|
+| 1 | **A dedicated account for eramba** with the read-only permissions listed in §5. | `eramba@yourcompany.com` | eramba reads <Product> as this account. |
+| 2 | **An API key** for that account. | A long random text | Needed to sign in. |
+
+### From your eramba administrator
+
+| # | What you need | Why |
+|---|---|---|
+| 3 | **eramba Enterprise.** Automations are not available in other editions. | |
+| 4 | **The internal control** this automation tests, with its audit dates, and the IDs of the *Passed* and *Failed* audit results (usually 2 and 1). | The automation records the result on the control's audits. |
+| 5 | **A test audit** on that control, used once to check the installation. | The first runs write a result; a test audit keeps real audits clean. |
+| 6 | **An eramba administrator** to install it: store the keys (Secrets) and add the automation to the control. | |
+
+**Only if eramba is installed on your own servers** (not eramba Cloud): your network team must allow the eramba server to connect over HTTPS to `<api host>`.
+
+### Keys and passwords
+
+Item 2 works like a password. Store it only in eramba (*Settings > Application Configuration > Automation Secrets*) and **do not send it by email or chat**. If someone else installs the automation for you, share it through a password manager, or type it into eramba yourself.
 
 ## 5. Setup on the target system
 
