@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.5"
+version: "1.6"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -61,7 +61,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 ## 1. Select the unit of work
 
 - The unit of work is **one policy and the internal controls related to it**. Adjusting them together avoids asking the same question twice (for example, who performs access reviews and how often).
-- If the user names a policy, resolve it. If the user names a control, find its related policies and ask which one to start from. If a name matches several records, show the candidates and ask the user to choose.
+- Resolve the named policy. If the user asks to adjust a policy without naming one, show the available template policies and ask which one they mean. If they identify the policy through a linked control, find its related policies and ask which one to start from. If a name matches several records, show the candidates and ask the user to choose.
 - Retrieve the full policy content with `get_policy_content`. Discover sections and relationships with `get_section_config` (policies: `security-policies`, controls: `security-services`, requirements: `compliance-managements`); follow `related_section_query_hints`. Do not guess IDs or infer links from similar names.
 - Find related internal controls through the policy's direct control relationship when one exists; otherwise use the controls that share at least one Compliance Analysis item with the policy.
 - For the policy and each control, collect the linked Compliance Analysis items: package, item ID, item name, item description, and item additional information. Use them only to explain why a statement matters. Do not assess coverage here.
@@ -159,7 +159,12 @@ For each control, one at a time:
 - From the answers, decide whether it is performed fully, partially, or not at all, and draft a short description stating what is done, with which technology, how often, by which group, and on which systems. Show it and ask the user to confirm or correct it.
 - For partial or not performed, record the missing part as a gap. Do not describe a non-operating activity as implemented.
 - Ask whether the same activity also happens for other systems, offices, or business units, and if so whether the same team does it the same way. Decide yourself: one control when the same team follows the same process at the same frequency; separate controls when team, process, tool, or frequency differ. Tell the user the decision in one sentence. Do not create the additional controls in this skill; record them as a pending structure decision in the gap record.
-- Do not configure audit methodology, success criteria, or audit dates. If the user wants to discuss testing, note it and point to step 3. You must still clean the existing audit and maintenance text fields: replace placeholders with the facts ledger values and remove steps that belong only to frameworks or conditional sections that were removed in section 2 (for example a payment card step when PCI DSS was not selected). Do not otherwise change the test design.
+- Do not configure audit methodology, success criteria, or audit dates.
+- Before proposing audit or maintenance cleanup, call `get_section_form` for `security-services` with operation `update` and the exact control ID. Read the current calendar and execution settings using the form’s option labels. The initial form can list inactive text fields and their old values under `fields`.
+  - Audit Methodology (`audit_metric_description`) and Audit Success Criteria (`audit_success_criteria`) are editable only when `audit_calendar_type` is **Audits required** and `audit_execution` is **Manual**.
+  - Maintenance text (`maintenance_metric_description`) is editable only when `maintenance_calendar_type` is **Maintenance required** and `maintenance_execution` is **Manual**.
+  - If either condition is unmet or unconfirmed, exclude that calendar’s text from the approval plan. If the visible text is stale, name the affected fields as unchanged and explain why in the summary and in any adjustment comment that mentions them. Never enable a calendar or change execution mode or dates to expose a text field.
+- For an active, writable text field, limit cleanup to substituting confirmed facts and removing steps specific to an excluded framework or conditional section. Preserve the test design. Before requesting approval, preview the exact text using `get_section_form` with `proposed` and no calendar changes. Include the edit only if its field and proposed value survive recalculation without a field error. Refer requests to design a test to step 3.
 - Do not change the control's Status field. A control that is not yet in place stays in its current status (normally "Production"), because Eramba links only Production controls to compliance requirements and changing it would break those links; the description states that it is not yet in place.
 
 ## 5a. Assign Eramba groups to each role
@@ -175,9 +180,9 @@ Policies and controls have contact fields that must point to real Eramba groups.
 - Before showing the summary, check the policy state returned by `get_section_form` (`policy_state`). Tell the user in plain words what saving will do: either "this creates a draft; the current policy stays live until you approve the draft in eramba" or "change control is off, so saving replaces the live policy immediately". Never promise a draft when the state allows only a direct edit.
 - Show the complete revised policy, the revised description of each control, and the Eramba group chosen for each contact field in one summary. In the policy, keep unreviewed nonempty sections unchanged and append `(Not Reviewed)` to their heading; omit empty sections.
 - Show the gap record (see format below).
-- Obtain the user's approval for the exact changes, including contact groups and cleaned audit text. Then save through the Eramba MCP tools only: inspect the current form with `get_section_form`, use only exposed fields, and preserve omitted values. For published policies, use the supported draft or revision workflow; do not publish or request approval unless the user asks.
-- Save the gap record as a comment on the policy and on each affected control with `create_section_comment`, after showing the exact text. Step 2 reads these comments.
-- Read back the policy, each control, and each comment. Report only what read-back confirms.
+- Include the exact edits to writable audit and maintenance text in the summary. Obtain approval for the edits and contact groups. Then save through the Eramba MCP tools only: inspect the current form with `get_section_form`, use only exposed fields, and preserve omitted values. For published policies, use the supported draft or revision workflow; do not publish or request approval unless the user asks.
+- Read back the policy and each control before saving their gap comments. Describe an edit as saved only when its value is confirmed. If a field was unavailable or an edit did not persist, identify it as unchanged or unverified wherever it is mentioned. If that changes the comment shown to the user, show the corrected text and confirm it before saving.
+- Save the approved gap record as a comment on the policy and on each affected control with `create_section_comment`. Step 2 reads these comments. Read back each comment and report only confirmed outcomes.
 
 ## Gap record format
 
