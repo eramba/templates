@@ -1,11 +1,16 @@
 ---
 author: "kisero"
-version: "1.6"
+version: "1.7"
 modules:
   - "Policies"
   - "Internal Controls"
 use_cases:
   - "Compliance Management"
+tests:
+  - date: "2026-12-03"
+    version: "1.6"
+    model: "gpt-6.2-sol"
+    tokens: 4019494
 ---
 
 # Title
@@ -56,7 +61,12 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
   - Keep every field label under 6 words (for example, "How often?"), because the label may be shown inside the input box and disappear when the user types. Put explanations and examples in `message`, never in a label.
   - Calling `ask_user` must be the last thing you do in a turn. Do not write any text after the call: it is shown below the question and the user reads it in the wrong order. Anything the user should read first (an introduction, a summary of the previous answer) goes at the start of the question's `message`.
 - Write plain text only: no Markdown formatting such as `**bold**`, headings, or tables, because the chat may show the symbols literally. Use short paragraphs and numbered lines ("1) ...") for lists.
+- When a question has several possible answers, list them as explicit options ("By email / In a GitHub issue / In a conversation / Not sure"). Never ask an either/or question that can be answered with a bare "yes".
+- Do not search the web or cite outside sources during the review. Record legal and contractual obligations as the user states them; checking what a law or standard requires is outside this skill.
 - After each answer, show briefly what you will write, then move to the next question. Do not ask for approval of each small edit; the user approves everything together at the end.
+- Move forward only. Once the framework, company and scope questions are answered, never ask them again, and never ask a question the conversation or the records already answer: check both before asking.
+- At the end of each theme, end the reply with a short recap of the facts confirmed and the changes agreed so far, so the latest messages always contain everything needed for the final summary.
+- If the user asks for something outside the flow during the session (for example, to create a missing group), do it with its own approval, then say in one sentence where the review continues and ask the next pending question.
 
 ## 1. Select the unit of work
 
@@ -64,6 +74,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - Resolve the named policy. If the user asks to adjust a policy without naming one, show the available template policies and ask which one they mean. If they identify the policy through a linked control, find its related policies and ask which one to start from. If a name matches several records, show the candidates and ask the user to choose.
 - Retrieve the full policy content with `get_policy_content`. Discover sections and relationships with `get_section_config` (policies: `security-policies`, controls: `security-services`, requirements: `compliance-managements`); follow `related_section_query_hints`. Do not guess IDs or infer links from similar names.
 - Find related internal controls through the policy's direct control relationship when one exists; otherwise use the controls that share at least one Compliance Analysis item with the policy.
+- Find related records that were already adjusted: other policies or procedures that share at least one Internal Control or Compliance Analysis item with this policy and have a "Template adjustment record (step 1)" comment. Read their current text and their step-1 comments; section 3 uses them to pre-fill answers and to avoid contradictions.
 - For the policy and each control, collect the linked Compliance Analysis items: package, item ID, item name, item description, and item additional information. Use them only to explain why a statement matters. Do not assess coverage here.
 - Decide whether a record was already adjusted only from its comments: it was adjusted if it has a "Template adjustment record (step 1)" comment. If it has one, first check section 1a (new frameworks); if that does not apply, show the comment's date and ask whether to review the record again. Do not infer that a record was modified from dynamic statuses: their names differ between Eramba instances, a status missing from the section configuration says nothing about the record, and "Created from Template" shows only where the record came from, not whether it was changed. Never state a record's status unless you read it from that record.
 ## 1a. Re-run after new frameworks are installed
@@ -81,7 +92,7 @@ Use this mode when the policy already has a "Template adjustment record (step 1)
 
 Template policies are multi-framework and contain conditional sections. Remove everything that does not apply before reviewing anything, so the user is never asked about statements that will be deleted anyway.
 
-Put a short introduction at the start of the first question's `message` (or, without `ask_user`, before the first question in the same reply): in at most 2 plain sentences, say that you will first remove the parts of the policy that don't apply, then ask how the company works and rewrite the policy to match, and that nothing is saved until they approve the final result.
+Put a short introduction at the start of the first question's `message` (or, without `ask_user`, before the first question in the same reply), in at most 3 plain sentences: this review updates the Policy and its linked Internal Controls so they describe what the company really does; nothing is saved until the user approves the final result; they can stop at any time and continue later, and run the review again whenever their practice changes.
 
 ### 2.1 Frameworks
 
@@ -105,12 +116,14 @@ Put a short introduction at the start of the first question's `message` (or, wit
 
 - Only after narrowing, build the session plan: group the remaining chapters and their related controls by theme, so each session covers one theme and takes about 30–45 minutes. Review each theme's policy statements and its controls together.
 - Name every theme in everyday words that describe what people do, never with GRC terms. Write "How you find and deal with security risks", not "Risk assessment and treatment"; "Who is in charge of security", not "Leadership and governance"; "Who gets access and when it is removed", not "Identity and access management".
-- Estimate the time from what remains, not from the original policy: about 30 seconds per remaining policy statement or procedure step (this includes follow-up questions), about 2 minutes per related control, about 3 minutes for the opening questions and contact groups, plus 5 minutes for the final review and approval. Round each theme and the total to the nearest 5 minutes, with a minimum of 5 minutes per theme.
+- Estimate the time from what remains, not from the original policy: about 2 minutes per remaining policy statement or procedure step (this includes follow-up questions), about 4 minutes per related control still to review, about 5 minutes for the opening questions and contact groups, plus 5 minutes for the final review and approval. Statements already answered through reuse (section 3) count as 30 seconds. Round each theme and the total to the nearest 5 minutes, with a minimum of 5 minutes per theme.
 - Show the result in plain words: how many statements were removed and why (one line), the total estimated time (for example "This will take about 1 hour 15 minutes in total"), then the plan as numbered lines with an estimated duration per theme. If the total is over 1 hour, add that they can stop after any topic and continue later. Do not ask how they want to proceed; continue straight to the first question of the first theme.
 
 ## 3. Capture organizational facts once
 
 Reuse of earlier answers: before asking any fact below, read the "Facts:" lines of the "Template adjustment record (step 1)" comments on all Policies and Internal Controls in Eramba. Combine them into the facts ledger, taking the most recent value when two comments disagree. Show the known facts in plain words in one question ("You already told us the following. Is it still correct?") with the choices "Yes, all still correct" / "Something has changed". Then ask only for facts that are missing or that this policy needs for the first time. Frameworks are never reused this way: they always come from section 2.1.
+
+Reuse of earlier statement answers: for each statement in this review, check the current text of the related records found in section 1 (and their step-1 comments). When they already describe the same practice, do not ask again: propose the same wording and group such items into one confirmation ("The Policy already says the following. Does it apply the same way here?"). When this review would describe a practice differently from a related record (for example, a different frequency or owner), point out the difference and ask which is correct; record the answer, and list the related record that needs the same correction in the final summary so the user can approve updating it in the same save.
 
 At the start of the first theme, collect the general facts the policy and its controls depend on. Each fact is its own simple question; never ask for several kinds of information in one question. Start broad with choices, and ask for details only when the answer requires them.
 
@@ -132,7 +145,7 @@ Other facts, each asked only when the policy or its controls need it, one questi
 
 Reuse every answer throughout the session. Keep a facts ledger and show it back in plain words at the end of the first theme.
 
-Placeholders: template text contains placeholders in double braces, such as `{{COMPANY_NAME}}`, `{{TOP_MANAGEMENT}}`, `{{SECURITY_MANAGER}}`, or `{{..._REVIEW_FREQUENCY}}`. Replace each one with the value from the facts ledger everywhere it appears, in the policy and in control descriptions. When a placeholder has no value yet, ask for it the first time a statement that uses it comes up, as a plain question (for example "Who has the final say on security decisions?" for `{{TOP_MANAGEMENT}}`), never by showing the placeholder name. Name roles, not people, in the text (for example "Security Coordinator (Support Team)"); if the user gives a person's name, ask for or propose a role title. No placeholder may remain in the text saved to Eramba; if one is still unknown at the end, list it as open and ask before saving.
+Placeholders: template text contains placeholders in double braces, such as `{{COMPANY_NAME}}`, `{{TOP_MANAGEMENT}}`, `{{SECURITY_MANAGER}}`, or `{{..._REVIEW_FREQUENCY}}`. Replace each one with the value from the facts ledger everywhere it appears: the policy's content, the policy's short description (Description field), and each control's description. Check every text field the forms return for remaining placeholders. When a placeholder has no value yet, ask for it the first time a statement that uses it comes up, as a plain question (for example "Who has the final say on security decisions?" for `{{TOP_MANAGEMENT}}`), never by showing the placeholder name. Name roles, not people, in the text (for example "Security Coordinator (Support Team)"); if the user gives a person's name, ask for or propose a role title. No placeholder may remain in the text saved to Eramba; if one is still unknown at the end, list it as open and ask before saving.
 
 ## 4. Review the policy
 
@@ -148,6 +161,8 @@ For each statement, rephrase it as a plain question about current practice ("Doe
 
 Never silently drop or weaken a statement. Every removal, weakening, or partial item must appear in the gap record.
 
+Write the policy as positive statements of what the organization does, and, for items the user plans to start, what it will do ("The CEO will review..."). Never write what the organization does not do ("Eramba Limited does not perform background checks", "There is no formal process"): a statement that is not done and not planned is removed from the text, and the difference is recorded only in the gap record.
+
 Remove template-only labels such as "Applies to all frameworks" or framework citations embedded in the text; traceability stays in Eramba relationships.
 
 ## 5. Review each related internal control
@@ -157,7 +172,7 @@ For each control, one at a time:
 - Name the Internal Control exactly as it appears in Eramba, then describe in one plain sentence what it does ("Someone checks, every few months, that people only have the access they need").
 - Reuse answers already given in the policy review; ask only what is still missing: does this happen today (yes / partly / no), who does it, with which tool, and how often.
 - From the answers, decide whether it is performed fully, partially, or not at all, and draft a short description stating what is done, with which technology, how often, by which group, and on which systems. Show it and ask the user to confirm or correct it.
-- For partial or not performed, record the missing part as a gap. Do not describe a non-operating activity as implemented.
+- Describe only what is done, as positive statements. Do not list what the organization does not do; record the missing part only in the gap record. If nothing of the control is performed today, the description is one sentence starting with "Planned:" that states what will be done, and the gap record explains that it is not yet in place. Never describe a non-operating activity as implemented.
 - Ask whether the same activity also happens for other systems, offices, or business units, and if so whether the same team does it the same way. Decide yourself: one control when the same team follows the same process at the same frequency; separate controls when team, process, tool, or frequency differ. Tell the user the decision in one sentence. Do not create the additional controls in this skill; record them as a pending structure decision in the gap record.
 - Do not configure audit methodology, success criteria, or audit dates.
 - Before proposing audit or maintenance cleanup, call `get_section_form` for `security-services` with operation `update` and the exact control ID. Read the current calendar and execution settings using the form’s option labels. The initial form can list inactive text fields and their old values under `fields`.
@@ -173,14 +188,17 @@ Policies and controls have contact fields that must point to real Eramba groups.
 
 - For each contact field of the policy and of each control, ask one question: name the field in plain words (for example "Who should keep this policy up to date in eramba?" for GRC Contact, "Who should review this policy?" for Policy Reviewer Contact, "Which team carries out the Internal Control <name>?" for Control Operator Contact) and offer as choices the Eramba groups that best match the roles from the facts ledger (for example the "Support" group for a role the user called "IT Support"), marking the best match as suggested, plus "Other group" and "Not sure". Leave out system groups (names starting with "System Group", "Admin", or permission-only groups) unless the user asks for them.
 - Ask each distinct question once: when several records would get the same answer for the same kind of field, ask once and apply it to all of them, saying so.
-- Never keep the template's default contact (often "Admin") silently, and never invent a group. If no group fits, say so and ask which existing group to use; creating groups is outside this skill.
+- Never keep the template's default contact (often "Admin") silently, and never invent a group.
+- Check the available groups early: right after the company questions in section 3, compare the roles in the facts ledger with the existing Eramba groups. If a role has no matching group, say so in one sentence and ask whether to create a group with that name. Do not create it then: include the group creation in the single approval at the end (section 6), and use the new group in the contact fields of the same save. Creating a group never adds members unless the user asks.
+- Ask the contact-field questions only in this section, after all statements and controls are reviewed.
 
 ## 6. Consolidate and save
 
+- After the last contact-group answer, the next message must be this consolidated summary. Do not go back to earlier sections.
 - Before showing the summary, check the policy state returned by `get_section_form` (`policy_state`). Tell the user in plain words what saving will do: either "this creates a draft; the current policy stays live until you approve the draft in eramba" or "change control is off, so saving replaces the live policy immediately". Never promise a draft when the state allows only a direct edit.
-- Show the complete revised policy, the revised description of each control, and the Eramba group chosen for each contact field in one summary. In the policy, keep unreviewed nonempty sections unchanged and append `(Not Reviewed)` to their heading; omit empty sections.
+- Show the complete revised policy, its revised short description, the revised description of each control, any groups to create, any corrections to related records agreed in section 3, and the Eramba group chosen for each contact field in one summary. In the policy, keep unreviewed nonempty sections unchanged and append `(Not Reviewed)` to their heading; omit empty sections.
 - Show the gap record (see format below).
-- Include the exact edits to writable audit and maintenance text in the summary. Obtain approval for the edits and contact groups. Then save through the Eramba MCP tools only: inspect the current form with `get_section_form`, use only exposed fields, and preserve omitted values. For published policies, use the supported draft or revision workflow; do not publish or request approval unless the user asks.
+- Include the exact edits to writable audit and maintenance text in the summary. Obtain approval for the edits, contact groups, group creations, and corrections to related records. Create approved groups first, then save the records that use them. Then save through the Eramba MCP tools only: inspect the current form with `get_section_form`, use only exposed fields, and preserve omitted values. For published policies, use the supported draft or revision workflow; do not publish or request approval unless the user asks.
 - Read back the policy and each control before saving their gap comments. Describe an edit as saved only when its value is confirmed. If a field was unavailable or an edit did not persist, identify it as unchanged or unverified wherever it is mentioned. If that changes the comment shown to the user, show the corrected text and confirm it before saving.
 - Save the approved gap record as a comment on the policy and on each affected control with `create_section_comment`. Step 2 reads these comments. Read back each comment and report only confirmed outcomes.
 
@@ -199,5 +217,5 @@ Use one line per item. Write "No gaps recorded" when there are none.
 
 ## Finish
 
-Report the policy and control IDs saved, whether the policy is a draft or published revision, the number of gaps by type, and the linked requirements affected. Suggest running step 2 for those requirements once all policies and controls linked to them have been adjusted. Do not move to another policy unless the user asks.
+Report, by name (not by ID), the policy and controls saved, whether the policy is a draft or published revision, the number of gaps by type, and the linked requirements affected. Suggest running step 2 for those requirements once all policies and controls linked to them have been adjusted. Do not move to another policy unless the user asks.
 ```
