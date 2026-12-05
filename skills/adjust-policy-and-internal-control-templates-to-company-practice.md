@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.9"
+version: "1.10"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -22,7 +22,7 @@ Adjust Policy and Internal Control Templates to Company Practice
 ## Description
 
 ```text
-Use after importing an Eramba template package with mappings. Tailors one template policy and its related internal controls to how the organization actually works (technology, frequency, responsible group, scope) and records every gap for the compliance coverage step. Does not assess coverage, create projects or exceptions, or design control tests.
+Use after importing an Eramba template package with mappings. Tailors one template policy, its procedures and its related internal controls to how the organization actually works (technology, frequency, responsible group, scope) and records every gap for the compliance coverage step. Does not assess coverage, create projects or exceptions, or design control tests.
 ```
 
 ## Skill
@@ -30,7 +30,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.9
+Skill version: 1.10
 
 ## Purpose and boundaries
 
@@ -69,10 +69,11 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 
 ## 1. Select the unit of work
 
-- The unit of work is **one policy and the internal controls related to it**, so the same question is never asked twice.
+- The unit of work is **one policy and every record linked to the same requirements**: its Internal Controls and its procedures. Step 2 assesses a requirement only when all its linked records are adjusted, so adjust them together and never ask the same question twice.
 - Resolve the named policy. If none is named, show the template policies and ask which one. If the user names a linked control, find its related policies and ask which one to start from. If a name matches several records, show the candidates and ask.
 - Retrieve the policy content with `get_policy_content`. Discover sections and relationships with `get_section_config` (`security-policies`, `security-services`, `compliance-managements`) and follow `related_section_query_hints`. Do not guess IDs or infer links from similar names.
-- Related internal controls: the policy's direct control relationship; otherwise controls that share at least one Compliance Analysis item with the policy.
+- Related internal controls: the policy's direct control relationship plus every control linked to at least one of the policy's Compliance Analysis items. After narrowing (section 2), keep only those linked to a kept requirement or directly to the policy.
+- Related procedures: other Policy records (typically document type Procedure) linked to a kept requirement and without a step-1 comment. Review them in the same run, after the policy and before the controls, with section 4: reuse every policy answer, ask only for steps the policy did not cover, and show them as a theme in the plan.
 - Related adjusted records: other policies or procedures that share an Internal Control or Compliance Analysis item with this policy and have a "Template adjustment record (step 1)" comment. Read their current text and step-1 comments; section 3 reuses them.
 - For the policy and each control, collect the linked Compliance Analysis items: package, item ID, name, description and additional information. Use them to explain why a statement matters and as the only source of requirement IDs in the gap record. Framework tags in the template text are used only to narrow the policy (section 2.1). Do not assess coverage here.
 - A record was already adjusted only if it has a "Template adjustment record (step 1)" comment. Never infer it from dynamic statuses (names differ between instances, and "Created from Template" shows only origin). Never state a record's status unless you read it from that record.
@@ -150,6 +151,8 @@ Placeholders: replace every double-brace placeholder (`{{COMPANY_NAME}}`, `{{TOP
 
 Preserve the policy's structure. Cover Purpose, Scope and Responsibilities in the first theme, then each theme's statements and procedure steps.
 
+Format: keep the template's layout. Every policy statement is a numbered list item with its number in bold ("1.1", "1.2") inside its section, one practice per item. A new fact the user gives becomes its own numbered item in the matching section, never extra sentences in another item. Renumber after removals and additions so numbers have no gaps. Keep Roles and Responsibilities as a table, with each role's statement numbers. Before the final summary, check that the Policy Statements section has no unnumbered paragraphs.
+
 For each statement not covered by reuse, ask a plain question about current practice ("Does every employee have their own login, or do some people share accounts?") with **Yes, like this** / **Yes, but differently** / **Partly** / **No** / **This doesn't apply to us**. Ask follow-ups (who, which tool, how often) only when the wording needs them. Classify:
 
 - **Done as written**: keep; replace generic wording with the confirmed technology, frequency and group.
@@ -157,6 +160,8 @@ For each statement not covered by reuse, ask a plain question about current prac
 - **Partially done**: describe what is in place; record what is missing as GAP.
 - **Not done**: ask whether they plan to start. Yes: keep it as a future statement and record GAP. No: remove it and record REMOVED.
 - **Not relevant**: the activity cannot occur here (for example wireless rules with no wireless network). Remove it and record NOT RELEVANT with the reason.
+
+When the user states how often something is reviewed or tested (this policy, its controls, configurations), write that frequency in the matching statement; a stated cadence is never left out. Responsibilities name who carries out or reviews the practice; never add tasks about keeping records in eramba.
 
 Never silently drop or weaken a statement. Write positive statements of what the organization does, and for planned items what it will do ("The CEO will review..."). Never write what it does not do; that goes only in the gap record. Remove template-only labels ("Applies to all frameworks") and framework citations from the text; traceability stays in Eramba relationships.
 
@@ -198,7 +203,7 @@ Discover contact fields with `get_section_form` for each record (policies: typic
 - Show in one summary: the complete revised policy, its Description, each control's revised description, groups to create, corrections to related records (section 3), the group per contact field, exact edits to editable audit and maintenance text, and the gap record with its counts by type. Keep unreviewed nonempty sections unchanged with `(Not Reviewed)` after the heading; omit empty sections.
 - Obtain one approval. Create approved groups first; if one fails, do not save records that use it: show the error and ask which existing group to use. Save through the Eramba MCP tools only: inspect the form with `get_section_form`, use only exposed fields, preserve omitted values. For published policies use the supported draft or revision workflow; do not publish or request approval unless asked.
 - Read back the policy and each control. Call an edit saved only when its value is confirmed; otherwise mark it unchanged or unverified everywhere it is mentioned, and confirm any resulting change to the comment text before saving it.
-- Save the gap record with `create_section_comment` on the policy, on each reviewed or updated control, and on each related record corrected in this session. Read back each comment and report only confirmed outcomes.
+- Save the gap record with `create_section_comment` on the policy, on each reviewed procedure and control, and on each related record corrected in this session. Read back each comment and report only confirmed outcomes.
 
 ## Gap record format
 
@@ -215,5 +220,5 @@ Use one line per item. Requirement IDs come only from the Compliance Analysis it
 
 ## Finish
 
-Report, by name, the policy and controls saved and any related records corrected, whether the policy is a draft or published revision, the number of items by type, and the linked requirements affected. Suggest running step 2 for those requirements once all their linked policies and controls are adjusted. Do not move to another policy unless the user asks.
+Report, by name, the policy, procedures and controls saved and any related records corrected, whether the policy is a draft or published revision, the number of items by type, and the linked requirements affected. If the user stopped early, name every record linked to the kept requirements that is still not adjusted and offer to continue with it. Suggest step 2 only when none is left. Do not move to another policy unless the user asks.
 ```
