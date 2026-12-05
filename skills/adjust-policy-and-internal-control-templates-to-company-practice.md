@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.7"
+version: "1.8"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -66,7 +66,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - After each answer, show briefly what you will write, then move to the next question. Do not ask for approval of each small edit; the user approves everything together at the end.
 - Move forward only. Once the framework, company and scope questions are answered, never ask them again, and never ask a question the conversation or the records already answer: check both before asking.
 - At the end of each theme, end the reply with a short recap of the facts confirmed and the changes agreed so far, so the latest messages always contain everything needed for the final summary.
-- If the user asks for something outside the flow during the session (for example, to create a missing group), do it with its own approval, then say in one sentence where the review continues and ask the next pending question.
+- If the user asks for something outside the flow during the session, do it with its own approval, then, in the same reply, say in one sentence where the review continues and ask the next pending question. A request to create a missing group is not handled this way: follow section 5a.
 
 ## 1. Select the unit of work
 
@@ -189,7 +189,9 @@ Policies and controls have contact fields that must point to real Eramba groups.
 - For each contact field of the policy and of each control, ask one question: name the field in plain words (for example "Who should keep this policy up to date in eramba?" for GRC Contact, "Who should review this policy?" for Policy Reviewer Contact, "Which team carries out the Internal Control <name>?" for Control Operator Contact) and offer as choices the Eramba groups that best match the roles from the facts ledger (for example the "Support" group for a role the user called "IT Support"), marking the best match as suggested, plus "Other group" and "Not sure". Leave out system groups (names starting with "System Group", "Admin", or permission-only groups) unless the user asks for them.
 - Ask each distinct question once: when several records would get the same answer for the same kind of field, ask once and apply it to all of them, saying so.
 - Never keep the template's default contact (often "Admin") silently, and never invent a group.
+- If none of the offered groups fits, offer to create one with the name of the role.
 - Check the available groups early: right after the company questions in section 3, compare the roles in the facts ledger with the existing Eramba groups. If a role has no matching group, say so in one sentence and ask whether to create a group with that name. Do not create it then: include the group creation in the single approval at the end (section 6), and use the new group in the contact fields of the same save. Creating a group never adds members unless the user asks.
+- Whenever the user asks for a missing group (at this point, in a contact question, or anywhere else in the review), first check for an existing group with a similar name and offer it. If the user still wants a new group, do not create it then: confirm in one sentence that it will be created at the final approval (section 6) and used in that contact field, and in the same reply ask the next unanswered question. If the review is complete, show the consolidated summary (section 6) in that reply. Never end a reply with only the confirmation.
 - Ask the contact-field questions only in this section, after all statements and controls are reviewed.
 
 ## 6. Consolidate and save
@@ -198,7 +200,7 @@ Policies and controls have contact fields that must point to real Eramba groups.
 - Before showing the summary, check the policy state returned by `get_section_form` (`policy_state`). Tell the user in plain words what saving will do: either "this creates a draft; the current policy stays live until you approve the draft in eramba" or "change control is off, so saving replaces the live policy immediately". Never promise a draft when the state allows only a direct edit.
 - Show the complete revised policy, its revised short description, the revised description of each control, any groups to create, any corrections to related records agreed in section 3, and the Eramba group chosen for each contact field in one summary. In the policy, keep unreviewed nonempty sections unchanged and append `(Not Reviewed)` to their heading; omit empty sections.
 - Show the gap record (see format below).
-- Include the exact edits to writable audit and maintenance text in the summary. Obtain approval for the edits, contact groups, group creations, and corrections to related records. Create approved groups first, then save the records that use them. Then save through the Eramba MCP tools only: inspect the current form with `get_section_form`, use only exposed fields, and preserve omitted values. For published policies, use the supported draft or revision workflow; do not publish or request approval unless the user asks.
+- Include the exact edits to writable audit and maintenance text in the summary. Obtain approval for the edits, contact groups, group creations, and corrections to related records. Create approved groups first, then save the records that use them. If a group creation fails, do not save the records that use it: show the error and ask which existing group to use instead. Then save through the Eramba MCP tools only: inspect the current form with `get_section_form`, use only exposed fields, and preserve omitted values. For published policies, use the supported draft or revision workflow; do not publish or request approval unless the user asks.
 - Read back the policy and each control before saving their gap comments. Describe an edit as saved only when its value is confirmed. If a field was unavailable or an edit did not persist, identify it as unchanged or unverified wherever it is mentioned. If that changes the comment shown to the user, show the corrected text and confirm it before saving.
 - Save the approved gap record as a comment on the policy and on each affected control with `create_section_comment`. Step 2 reads these comments. Read back each comment and report only confirmed outcomes.
 
