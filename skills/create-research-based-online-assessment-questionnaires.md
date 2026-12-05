@@ -22,6 +22,8 @@ Use when a user needs an Eramba-importable online assessment questionnaire on a 
 ```markdown
 # Create Research-Based Online Assessment Questionnaires
 
+Skill version: 1.2
+
 ## Purpose
 
 Help the user define and research an assessment topic, agree on its coverage, and create a downloadable questionnaire CSV for import into Eramba. Use the supplied online-assessment import template as the required output schema.

@@ -35,6 +35,8 @@ Use when setting up the initial GRC team and department groups and administrator
 ```markdown
 # Set Up Basic Groups and Accounts
 
+Skill version: 1.5
+
 ## Mandatory sequence
 
 Complete these four phases in order. Do not skip a phase or begin the next until the current phase is complete. If a required Eramba action fails or cannot be verified, stay in the current phase, explain what is blocking progress, and ask only for the information or action needed to continue. Never claim that a group or account exists unless Eramba confirms it.

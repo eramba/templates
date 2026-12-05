@@ -34,6 +34,10 @@ Brief description of when the skill is used and its purpose.
 ## Skill
 
 ```markdown
+# Skill title
+
+Skill version: 1.0
+
 Complete skill instructions in Markdown.
 ```
 ~~~
@@ -47,6 +51,8 @@ Complete skill instructions in Markdown.
 - `tests`: Optional. A history of successful tests, oldest first. Add a new entry at the end each time you test; never edit or remove earlier entries. Each entry needs all four keys: `date` (`YYYY-MM-DD`, not in the future), `version` (the skill version tested, not higher than the current `version`), `model` (the model used), and `tokens` (total tokens the test consumed, a whole number without separators). Adding a test entry does not require a version bump.
 
 The `## Skill` section contains the full instructions. Write those instructions in Markdown syntax, which Eramba displays as plain text because its Instructions field does not support rich-text formatting. Wrap the Title and Description values in fenced `text` code blocks and the full Instructions value in a fenced `markdown` code block. GitHub displays a copy button for each field; copying a block copies only its contents, without the fence. Do not include the YAML metadata in the Eramba Instructions field.
+
+The first lines of the `## Skill` block must be the skill's `# Title` heading, a blank line, and `Skill version: X.Y`, matching `version` in the metadata. Eramba stores only the Instructions, so this line is the only way to see which version an instance has loaded. Update it whenever you bump `version`.
 
 Keep each skill self-contained in a single file. Do not add a separate instructions file for the same skill. The README is directory guidance, not a skill.
 
@@ -94,4 +100,4 @@ Skills ship to every Eramba instance by default. Do not name real companies, org
 
 ## Validation
 
-A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, a changed skill's `author` does not include the pull request author's GitHub login, `use_cases` or `modules` contain a value not listed above, `version` is malformed, a `tests` entry is incomplete, malformed, or out of date order, a required section or fence is missing, or the filename does not match the Title. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.
+A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, a changed skill's `author` does not include the pull request author's GitHub login, `use_cases` or `modules` contain a value not listed above, `version` is malformed, a `tests` entry is incomplete, malformed, or out of date order, a required section or fence is missing, the `Skill version:` line is missing or does not match `version`, or the filename does not match the Title. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.

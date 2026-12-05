@@ -30,6 +30,8 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
+Skill version: 1.9
+
 ## Purpose and boundaries
 
 This is step 1 of 3 in the template-based compliance workflow:
