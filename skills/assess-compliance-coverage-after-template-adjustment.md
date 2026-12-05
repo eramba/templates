@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.4"
+version: "1.5"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -27,7 +27,7 @@ Use after template policies and internal controls have been adjusted to company 
 ```markdown
 # Assess Compliance Coverage After Template Adjustment
 
-Skill version: 1.4
+Skill version: 1.5
 
 ## Purpose and boundaries
 
@@ -61,10 +61,10 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 
 - Start with an introduction of at most 3 plain sentences: this review checks whether the adjusted Policies and Internal Controls meet the selected requirements, proposes what to fix, and updates the records; nothing is saved until the user approves; they can stop at any time and run it again whenever practices or records change.
 - If the user has not named a scope, ask which one to assess: one requirement, one chapter, one package, or the requirements linked to a specific Policy or Internal Control.
-- List the Compliance Analysis items in scope with `list_section_items` on `compliance-managements`, using filters from `get_section_config`. For large scopes, work in batches of up to 10 requirements and show progress.
-- For each requirement, list its linked Policies and Internal Controls.
-- **Readiness check (blocking)**: a requirement is ready only when it has at least one linked Policy or Internal Control and every linked Policy and Internal Control has a "Template adjustment record (step 1)" comment. Do not use dynamic statuses for this. Do not assess a requirement that is not ready, even if the user asks. Continue with the ready requirements only; if none are ready, stop.
-- Report not-ready requirements grouped, not one per line: 1) per Policy or Internal Control still to adjust, its name and how many requirements it would unlock (with their item IDs), sorted by that count, suggesting step 1 for the top ones; 2) requirements with no linked Policy or Internal Control, as one list of item IDs, explaining that nothing in Eramba addresses them yet and suggesting to link an existing Policy or Internal Control or import a template for them.
+- List the Compliance Analysis items in scope with `list_section_items` on `compliance-managements`, using filters from `get_section_config`.
+- Run the readiness check on the whole scope before assessing anything; never stop after a first page or batch. For a large scope, start from the adjusted side: find the Policies and Internal Controls that have a step-1 comment, then list the in-scope requirements linked to them and check their other linked records. Every other requirement in scope is not ready. Batches of up to 10 apply only to the assessment of ready requirements; show progress between batches.
+- **Readiness check (blocking)**: for each requirement, use its linked Policies and Internal Controls. A requirement is ready only when it has at least one linked Policy or Internal Control and every linked Policy and Internal Control has a "Template adjustment record (step 1)" comment. Do not use dynamic statuses for this. When talking to the user, say a record "has been adjusted with the template adjustment skill" (or "has not been adjusted yet"); do not show the comment name. Do not assess a requirement that is not ready, even if the user asks. Continue with the ready requirements only; if none are ready, stop.
+- Report not-ready requirements grouped, not one per line: 1) per Policy or Internal Control still to adjust, its name and how many requirements it would unlock (with their item IDs), sorted by that count, one line per record, suggesting step 1 for the top ones; 2) requirements with no linked Policy or Internal Control, as one list of item IDs, explaining that nothing in Eramba addresses them yet and suggesting to link an existing Policy or Internal Control or import a template for them.
 - Give a time estimate for the ready requirements: about 1 minute per requirement whose obligations the records already answer, 3 minutes per requirement that needs questions, plus 5 minutes for the final review. Check the step-1 comments before estimating.
 
 ## 2. Gather evidence per requirement
