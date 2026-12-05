@@ -24,6 +24,8 @@ Use after internal controls have been adjusted to company practice and complianc
 ```markdown
 # Design Internal Control Tests
 
+Skill version: 1.0
+
 ## Purpose and boundaries
 
 This is step 3 of 3 in the template-based compliance workflow:

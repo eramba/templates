@@ -27,6 +27,8 @@ Use after template policies and internal controls have been adjusted to company 
 ```markdown
 # Assess Compliance Coverage After Template Adjustment
 
+Skill version: 1.3
+
 ## Purpose and boundaries
 
 This is step 2 of 3 in the template-based compliance workflow:
