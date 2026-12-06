@@ -26,6 +26,8 @@ Use when a GRC team member wants a personal default "All Items" view in Internal
 ```markdown
 # Set Up Default All Items Views
 
+Skill version: 1.0
+
 ## Target modules
 
 | Module | Eramba section |

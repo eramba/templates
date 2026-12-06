@@ -22,6 +22,8 @@ Use when a user requests awareness materials about a topic or Eramba policy. Und
 ```markdown
 # Create Awareness Materials from a Topic or Policy
 
+Skill version: 1.3
+
 ## Purpose
 
 Create three downloadable awareness materials for the topic or policy the user provides:

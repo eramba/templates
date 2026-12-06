@@ -26,6 +26,8 @@ Use when a user asks to assess a company’s external risk exposure from a domai
 ````markdown
 # Eramba External Threat-Informed Risk Scenario Generator
 
+Skill version: 1.3
+
 Turn a company domain into a defensible, evidence-linked risk-scenario register inside Eramba.
 
 ## When to use this skill

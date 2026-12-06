@@ -143,8 +143,15 @@ def check(path, use_cases, modules, pr_author=None):
         errs.append(f"filename must be '{slug(t.group(1).strip())}' to match the Title")
     if not re.search(r"^## Description\n+```text\n.+?\n```", text, re.M | re.S):
         errs.append("'## Description' with a ```text block not found")
-    if not re.search(r"^## Skill\n+(`{3,})markdown\n.+\n\1\s*$", text, re.M | re.S):
+    body = re.search(r"^## Skill\n+(`{3,})markdown\n(.+)\n\1\s*$", text, re.M | re.S)
+    if not body:
         errs.append("'## Skill' with a closed ```markdown block at end of file not found")
+    else:
+        bv = re.match(r"# [^\n]+\n\nSkill version: (\S+)\n", body.group(2))
+        if not bv:
+            errs.append("'## Skill' block must start with '# <title>', a blank line, then 'Skill version: X.Y'")
+        elif bv.group(1) != fm.get("version"):
+            errs.append(f"'Skill version: {bv.group(1)}' in the skill body does not match front matter version '{fm.get('version')}'")
     pos = [text.find(h) for h in ("\n# Title", "\n## Description", "\n## Skill")]
     if -1 not in pos and pos != sorted(pos):
         errs.append("sections must appear in order: Title, Description, Skill")

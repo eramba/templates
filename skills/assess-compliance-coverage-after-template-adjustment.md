@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.3"
+version: "1.6"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -26,6 +26,8 @@ Use after template policies and internal controls have been adjusted to company 
 
 ```markdown
 # Assess Compliance Coverage After Template Adjustment
+
+Skill version: 1.6
 
 ## Purpose and boundaries
 
@@ -59,16 +61,18 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 
 - Start with an introduction of at most 3 plain sentences: this review checks whether the adjusted Policies and Internal Controls meet the selected requirements, proposes what to fix, and updates the records; nothing is saved until the user approves; they can stop at any time and run it again whenever practices or records change.
 - If the user has not named a scope, ask which one to assess: one requirement, one chapter, one package, or the requirements linked to a specific Policy or Internal Control.
-- List the Compliance Analysis items in scope with `list_section_items` on `compliance-managements`, using filters from `get_section_config`. For large scopes, work in batches of up to 10 requirements and show progress.
-- For each requirement, list its linked Policies and Internal Controls.
-- **Readiness check (blocking)**: a requirement is ready only when every linked Policy and Internal Control has a "Template adjustment record (step 1)" comment. Do not use dynamic statuses for this. Do not assess a requirement that is not ready, even if the user asks. List each not-ready requirement with the Policies and Internal Controls still to adjust, suggest running step 1 on them first, and continue with the ready requirements only; if none are ready, stop.
-- Give a time estimate for the ready requirements: about 3 minutes per requirement plus 5 minutes for the final review.
+- List the Compliance Analysis items in scope with `list_section_items` on `compliance-managements`, using filters from `get_section_config`.
+- Run the readiness check on the whole scope before assessing anything; never stop after a first page or batch. For a large scope, start from the adjusted side: find the Policies and Internal Controls that have a step-1 comment, then list the in-scope requirements linked to them and check their other linked records. Every other requirement in scope is not ready. Batches of up to 10 apply only to the assessment of ready requirements; show progress between batches.
+- **Readiness check (blocking)**: for each requirement, use its linked Policies and Internal Controls. A requirement is ready only when it has at least one linked Policy or Internal Control and every linked Policy and Internal Control has a "Template adjustment record (step 1)" comment. Do not use dynamic statuses for this. When talking to the user, say a record "has been adjusted with the template adjustment skill" (or "has not been adjusted yet"); do not show the comment name. Do not assess a requirement that is not ready, even if the user asks. Continue with the ready requirements only; if none are ready, stop.
+- Report not-ready requirements grouped, not one per line: 1) per Policy or Internal Control still to adjust, its name and how many requirements it would unlock (with their item IDs), sorted by that count, one line per record, suggesting step 1 for the top ones; 2) requirements with no linked Policy or Internal Control, as one list of item IDs, explaining that nothing in Eramba addresses them yet and suggesting to link an existing Policy or Internal Control or import a template for them.
+- Never end on a blocked report alone. When records are still to adjust, ask as the last step (with `ask_user` when available): "Do you want to adjust <top record name> now? It takes about <estimate> minutes." with "Yes, start now" / "Later". If several records block the same requirements, name them together, since step 1 adjusts a Policy with its linked procedures and Internal Controls in one run. On "Yes", load the skill "Adjust Policy and Internal Control Templates to Company Practice" with `get_skill` and follow it for that record; when it finishes, offer to return here for the requirements it unlocked.
+- Give a time estimate for the ready requirements: about 1 minute per requirement whose obligations the records already answer, 3 minutes per requirement that needs questions, plus 5 minutes for the final review. Check the step-1 comments before estimating.
 
 ## 2. Gather evidence per requirement
 
 Before asking the user anything about a requirement, collect:
 
-- The requirement's item ID, name, description, and additional information.
+- The requirement's item ID, name, description, and additional information. Some instances store the additional information inside the description after a line "Additional Information:"; treat only the text before that line as the requirement statement.
 - The current content of each linked Policy (`get_policy_content`) and the description of each linked Internal Control.
 - The step-1 comments on those records: their "Facts:" line and every item line, including lines marked "none linked" whose subject clearly relates to the requirement.
 - Earlier step-2 results in this session and in the Description of other assessed requirements that share the same Policies.
@@ -83,6 +87,8 @@ Before asking the user anything about a requirement, collect:
   - **Not applicable**: cannot apply to the organization, with a concrete reason (for example, no paper records). "We do not want to do it" is not a reason for Not applicable; it is Not met.
   - **Unknown**: no evidence, or the records contradict each other.
 - Ask the user only about Unknown obligations: at most 3 short questions per requirement, one at a time, each naming what the records already say. When two records contradict each other, quote both and ask which one is right.
+- If an obligation is still Unknown after the user's answer (for example "Not sure"), classify it Not met with the reason "no evidence", suggest who in the company would know, and list it as open in the summary so a later run can revisit it.
+- A step-1 item line with `intended: no` is a decision the user already made not to do it. Classify the obligation Not met and propose it as an accepted gap (Compliance Exception, section 6) without asking again whether they plan to close it. Lines with `intended: yes` or `unknown` lead to Projects as usual. `[UPDATED]` lines are information only.
 - If an obligation is only partly met, split it into smaller obligations until each one is Met or Not met. Do not use half scores.
 
 ## 4. Write clarifications back to the records
