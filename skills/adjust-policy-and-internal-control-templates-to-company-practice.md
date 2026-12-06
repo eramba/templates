@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.10"
+version: "1.11"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -30,7 +30,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.10
+Skill version: 1.11
 
 ## Purpose and boundaries
 
@@ -60,6 +60,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
   - Typical answers: one string field with `choices` (up to 8), always including "Not sure", with `free_text` on. Open answers: `fields: []`. Several people, tools or systems: one `record_list` field with simple column names.
   - Keep field labels under 6 words; put explanations in `message`, never in a label.
   - `ask_user` must be the last call of the turn, with no text after it. Anything the user should read first goes at the start of `message`.
+- Progress: start every question (`message`, or the reply) with "Question N of ~M (K left)". N counts all questions asked so far, setup included. Before the plan (section 2.3) exists, write "Question N" only. M = N - 1 + questions still expected per the plan; "~" because follow-ups can add questions. When an answer adds or removes questions (follow-ups, "Partly", skipped statements, reuse), recompute M; if it changes by 3 or more, add one short sentence saying why.
 - Write plain text only, no Markdown formatting; use short paragraphs and numbered lines ("1) ...").
 - Do not search the web or cite outside sources. Record legal and contractual obligations as the user states them.
 - After each answer, show briefly what you will write, then ask the next question. Do not ask for approval of each edit; the user approves everything together at the end.
@@ -120,7 +121,8 @@ Start the first question's `message` (or the first reply) with at most 3 plain s
 - Group the remaining chapters and related controls by theme (about 30–45 minutes each); review each theme's statements and controls together.
 - Name themes in everyday words: "How you find and deal with security risks", not "Risk assessment and treatment"; "Who gets access and when it is removed", not "Identity and access management".
 - Estimate time from what remains: 2 minutes per statement or procedure step still to ask; 30 seconds per statement answered by reuse (section 3, including grouped confirmations); 4 minutes per control to review; 1 minute per already-adjusted control that only receives new facts; 5 minutes for opening questions and contact groups; 5 minutes for final approval. Before estimating, check the related adjusted records: statements they already describe count as reuse. Round each theme and the total to the nearest 5 minutes, minimum 5 per theme.
-- Show: statements removed and why (one line), total time, then the themes as numbered lines with durations. Over 1 hour: add that they can stop after any theme. Then ask the first question of the first theme.
+- Also count expected questions: 1 per statement or procedure step to ask, 1 per grouped reuse confirmation, 2 per control to review, 1 for all already-adjusted controls, 1 per opening fact and contact question, 1 for final approval. This gives M for the progress line.
+- Show: statements removed and why (one line), total time and expected questions (~M), then the themes as numbered lines with durations. Over 1 hour: add that they can stop after any theme. Then ask the first question of the first theme.
 
 ## 3. Capture organizational facts once
 
