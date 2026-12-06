@@ -35,7 +35,7 @@ Use when setting up the initial GRC team and department groups and administrator
 ```markdown
 # Set Up Basic Groups and Accounts
 
-Skill version: 1.5
+Skill version: 1.6
 
 ## Mandatory sequence
 
