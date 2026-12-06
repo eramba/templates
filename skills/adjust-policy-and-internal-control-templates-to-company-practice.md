@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.10"
+version: "1.11"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -22,7 +22,7 @@ Adjust Policy and Internal Control Templates to Company Practice
 ## Description
 
 ```text
-Use after importing an Eramba template package with mappings. Tailors one template policy, its procedures and its related internal controls to how the organization actually works (technology, frequency, responsible group, scope) and records every gap for the compliance coverage step. Does not assess coverage, create projects or exceptions, or design control tests.
+Use after importing an Eramba template package with mappings. Tailors one template policy, its procedures, its technical Standards and its related internal controls to how the organization actually works (technology, frequency, responsible group, scope) and records every gap for the compliance coverage step. Does not assess coverage, create projects or exceptions, or design control tests.
 ```
 
 ## Skill
@@ -30,7 +30,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.10
+Skill version: 1.11
 
 ## Purpose and boundaries
 
@@ -69,11 +69,12 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 
 ## 1. Select the unit of work
 
-- The unit of work is **one policy and every record linked to the same requirements**: its Internal Controls and its procedures. Step 2 assesses a requirement only when all its linked records are adjusted, so adjust them together and never ask the same question twice.
+- The unit of work is **one policy and every record linked to the same requirements**: its Internal Controls, its procedures and its Standards. Step 2 assesses a requirement only when all its linked records are adjusted, so adjust them together and never ask the same question twice.
 - Resolve the named policy. If none is named, show the template policies and ask which one. If the user names a linked control, find its related policies and ask which one to start from. If a name matches several records, show the candidates and ask.
 - Retrieve the policy content with `get_policy_content`. Discover sections and relationships with `get_section_config` (`security-policies`, `security-services`, `compliance-managements`) and follow `related_section_query_hints`. Do not guess IDs or infer links from similar names.
 - Related internal controls: the policy's direct control relationship plus every control linked to at least one of the policy's Compliance Analysis items. After narrowing (section 2), keep only those linked to a kept requirement or directly to the policy.
 - Related procedures: other Policy records (typically document type Procedure) linked to a kept requirement and without a step-1 comment. Review them in the same run, after the policy and before the controls, with section 4: reuse every policy answer, ask only for steps the policy did not cover, and show them as a theme in the plan.
+- Related Standards: Policies with Document Type `Standard` (`security_policy_document_type_id`; never by ID) whose Related Documents include this policy; they link to few requirements, so never find them through requirements. Read all their parents (Related Documents) and the parents' step-1 comments first. None: skip section 4a silently.
 - Related adjusted records: other policies or procedures that share an Internal Control or Compliance Analysis item with this policy and have a "Template adjustment record (step 1)" comment. Read their current text and step-1 comments; section 3 reuses them.
 - For the policy and each control, collect the linked Compliance Analysis items: package, item ID, name, description and additional information. Use them to explain why a statement matters and as the only source of requirement IDs in the gap record. Framework tags in the template text are used only to narrow the policy (section 2.1). Do not assess coverage here.
 - A record was already adjusted only if it has a "Template adjustment record (step 1)" comment. Never infer it from dynamic statuses (names differ between instances, and "Created from Template" shows only origin). Never state a record's status unless you read it from that record.
@@ -119,7 +120,7 @@ Start the first question's `message` (or the first reply) with at most 3 plain s
 
 - Group the remaining chapters and related controls by theme (about 30–45 minutes each); review each theme's statements and controls together.
 - Name themes in everyday words: "How you find and deal with security risks", not "Risk assessment and treatment"; "Who gets access and when it is removed", not "Identity and access management".
-- Estimate time from what remains: 2 minutes per statement or procedure step still to ask; 30 seconds per statement answered by reuse (section 3, including grouped confirmations); 4 minutes per control to review; 1 minute per already-adjusted control that only receives new facts; 5 minutes for opening questions and contact groups; 5 minutes for final approval. Before estimating, check the related adjusted records: statements they already describe count as reuse. Round each theme and the total to the nearest 5 minutes, minimum 5 per theme.
+- Estimate time from what remains: 2 minutes per statement or procedure step still to ask; 30 seconds per statement answered by reuse (section 3, including grouped confirmations); 4 minutes per control to review; 1 minute per Standard parameter still to ask; 1 minute per already-adjusted control that only receives new facts; 5 minutes for opening questions and contact groups; 5 minutes for final approval. Before estimating, check the related adjusted records: statements they already describe count as reuse. Round each theme and the total to the nearest 5 minutes, minimum 5 per theme.
 - Show: statements removed and why (one line), total time, then the themes as numbered lines with durations. Over 1 hour: add that they can stop after any theme. Then ask the first question of the first theme.
 
 ## 3. Capture organizational facts once
@@ -163,7 +164,20 @@ For each statement not covered by reuse, ask a plain question about current prac
 
 When the user states how often something is reviewed or tested (this policy, its controls, configurations), write that frequency in the matching statement; a stated cadence is never left out. Responsibilities name who carries out or reviews the practice; never add tasks about keeping records in eramba.
 
-Never silently drop or weaken a statement. Write positive statements of what the organization does, and for planned items what it will do ("The CEO will review..."). Never write what it does not do; that goes only in the gap record. Remove template-only labels ("Applies to all frameworks") and framework citations from the text; traceability stays in Eramba relationships.
+Never silently drop or weaken a statement. Write positive statements of what the organization does, and for planned items what it will do ("The CEO will review..."). Never write what it does not do; that goes only in the gap record. Remove template-only labels ("Applies to all frameworks") and framework citations from the text; traceability stays in Eramba relationships. Standards are the exception (section 4a). Note every value set (frequency, time limit, timeout, algorithm) and every renumbering for section 4a.
+
+## 4a. Review each related Standard
+
+A Standard sets the exact values behind its parent policies. Sections: Purpose (parent statement numbers), Scope, Standard Requirements (numbered, tagged; 1 is Baseline Use), Parameters (placeholder, default, source; then values fixed by parents). Review it after the policy and procedures, once even if shared; values from parents not yet adjusted stay and are listed as open.
+
+- Narrow with section 2 answers: remove conditional sections answered No (NOT RELEVANT). Remove out-of-scope framework tags but keep in-scope ones (step 2 reads them as evidence) and keep a statement that loses its last tag.
+- Apply every value set in section 4 to the matching statement and the fixed-values note. Never weaker than any parent; between parents the stricter wins. Update Purpose statement numbers after renumbering.
+- Parameters: reuse known values (company, groups, tools, frequencies). Otherwise ask, offering default and source ("Usually 15 minutes (NIST). Keep it or set your own?"). Rows marked verify: ask to confirm. No default: always ask. Replace each placeholder everywhere.
+- Bounds ("at most 15 minutes", "within 30 days"): accept stricter values; for a weaker one explain the limit and, if kept, record WEAKENED.
+- Never remove Baseline Use (1.1) or the first statement of a kept conditional section: they hold the direct requirement links.
+- Payment cards out of scope: also unlink PCI DSS requirements that came only from removed sections; record each REMOVED.
+- Remove a whole Standard only when its asset type does not exist (for example no cloud services): unlink it from its controls and requirements without deleting it, and list requirements losing a direct link and whether another Standard covers them. Never touch other Standards' links.
+- Raise its version by one when content changes.
 
 ## 5. Review each related internal control
 
@@ -193,17 +207,17 @@ Discover contact fields with `get_section_form` for each record (policies: typic
 - Never keep the template default (often "Admin") silently, and never invent a group.
 - If none of the offered groups fits, offer to create one with the name of the role.
 - Right after the company questions in section 3, compare the roles in the facts with existing groups. For a missing role, say so in one sentence and ask whether to create a group with that name. Create it only at the final approval (section 6) and use it in the same save. Never add members unless asked.
-- When the user asks for a missing group anywhere in the review, first offer an existing group with a similar name. If they still want a new one, confirm it will be created at the final approval and, in the same reply, ask the next question (or show the section 6 summary if the review is complete).
+- When the user asks for a missing group, first offer a similar existing group. If they still want a new one, confirm it is created at final approval and, in the same reply, ask the next question (or show the section 6 summary).
 - Ask contact questions only here, after all statements and controls are reviewed.
 
 ## 6. Consolidate and save
 
 - After the last contact answer, the next message is the consolidated summary.
 - Check `policy_state` from `get_section_form` and say what saving does: "this creates a draft; the current policy stays live until you approve it in eramba" or "change control is off, so saving replaces the live policy immediately". Never promise a draft the state does not allow. Apply the same check to any related policy being corrected.
-- Show in one summary: the complete revised policy, its Description, each control's revised description, groups to create, corrections to related records (section 3), the group per contact field, exact edits to editable audit and maintenance text, and the gap record with its counts by type. Keep unreviewed nonempty sections unchanged with `(Not Reviewed)` after the heading; omit empty sections.
+- Show in one summary: the complete revised policy, its Description, each revised Standard with its parameter values and link changes, each control's revised description, groups to create, corrections to related records (section 3), the group per contact field, exact edits to editable audit and maintenance text, and the gap record with its counts by type. Keep unreviewed nonempty sections unchanged with `(Not Reviewed)` after the heading; omit empty sections.
 - Obtain one approval. Create approved groups first; if one fails, do not save records that use it: show the error and ask which existing group to use. Save through the Eramba MCP tools only: inspect the form with `get_section_form`, use only exposed fields, preserve omitted values. For published policies use the supported draft or revision workflow; do not publish or request approval unless asked.
-- Read back the policy and each control. Call an edit saved only when its value is confirmed; otherwise mark it unchanged or unverified everywhere it is mentioned, and confirm any resulting change to the comment text before saving it.
-- Save the gap record with `create_section_comment` on the policy, on each reviewed procedure and control, and on each related record corrected in this session. Read back each comment and report only confirmed outcomes.
+- Read back the policy, each Standard (also parents, controls and requirement links as planned, version raised) and each control. Call an edit saved only when its value is confirmed; otherwise mark it unchanged or unverified everywhere it is mentioned, and confirm any resulting change to the comment text before saving it.
+- Save the gap record with `create_section_comment` on the policy, on each reviewed procedure, Standard and control, and on each related record corrected in this session. Read back each comment and report only confirmed outcomes.
 
 ## Gap record format
 
@@ -211,7 +225,7 @@ Use this exact structure so step 2 can parse it:
 
     Template adjustment record (step 1)
     Date: <YYYY-MM-DD>
-    Record: <Policy|Internal Control> <ID> <name>
+    Record: <Policy|Procedure|Standard|Internal Control> <ID> <name>
     Facts: company size=<...>; experience=<...>; frameworks=<...>; scope=<...>; technology=<...>; group=<...>; frequency=<...>
     Items:
     - [GAP|WEAKENED|REMOVED|NOT RELEVANT|OUT OF SCOPE|STRUCTURE|UPDATED] <item reference> | requirement IDs: <Compliance Analysis item IDs, or "none linked"> | reported: <what the user said> | intended: <yes/no/unknown>
@@ -220,5 +234,5 @@ Use one line per item. Requirement IDs come only from the Compliance Analysis it
 
 ## Finish
 
-Report, by name, the policy, procedures and controls saved and any related records corrected, whether the policy is a draft or published revision, the number of items by type, and the linked requirements affected. If the user stopped early, name every record linked to the kept requirements that is still not adjusted and offer to continue with it. Suggest step 2 only when none is left. Do not move to another policy unless the user asks.
+Report, by name, the policy, procedures, Standards and controls saved and any related records corrected, whether the policy is a draft or published revision, the number of items by type, and the linked requirements affected. If the user stopped early, name every record linked to the kept requirements that is still not adjusted and offer to continue with it. Suggest step 2 only when none is left. Do not move to another policy unless the user asks.
 ```
