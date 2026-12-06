@@ -132,7 +132,13 @@ def check(path, use_cases, modules, pr_author=None):
                 errs.append(f"{k} value '{v}' not in README allowed list")
     if "tests" in fm:
         errs += check_tests(fm["tests"], fm.get("version"))
-    unknown = set(fm) - {"author", "version", "modules", "use_cases", "tests"}
+    status = fm.get("status")
+    if status is not None:
+        if status not in ("draft", "production"):
+            errs.append(f"status '{status}' must be 'draft' or 'production'")
+        elif status == "production" and not fm.get("tests"):
+            errs.append("status 'production' requires at least one 'tests' entry")
+    unknown = set(fm) - {"author", "version", "status", "modules", "use_cases", "tests"}
     if unknown:
         errs.append(f"unknown front matter field(s): {', '.join(sorted(unknown))}")
 

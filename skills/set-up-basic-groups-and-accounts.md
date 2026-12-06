@@ -1,6 +1,7 @@
 ---
 author: "kisero"
-version: "1.6"
+version: "1.7"
+status: "production"
 modules:
   - "System Settings"
 use_cases:
@@ -35,7 +36,7 @@ Use when setting up the initial GRC team and department groups and administrator
 ```markdown
 # Set Up Basic Groups and Accounts
 
-Skill version: 1.6
+Skill version: 1.7
 
 ## Mandatory sequence
 
@@ -45,7 +46,7 @@ Do not request confirmation before creating groups or accounts after the user ha
 
 ## Phase 1: Check whether initial setup is appropriate
 
-Inspect Eramba for user-created groups and user accounts. Exclude built-in/system groups and the initial system account when identifying prior setup. If any user-created group or any additional user account exists, tell the user this skill is for a fresh setup and cannot be used in this instance. Stop without making changes.
+Inspect Eramba for user-created groups and user accounts. Treat every group with "System" in its name as built-in, and exclude these groups and the initial system account when identifying prior setup. If any user-created group or any additional user account exists, tell the user this skill is for a fresh setup and cannot be used in this instance. Stop without making changes.
 
 Proceed only when no user-created groups or additional user accounts exist.
 
@@ -59,7 +60,7 @@ After the user provides the name, create one group with that name. Set its descr
 
 Ask which organizational departments are most likely to own Eramba items, such as risks, internal controls, or policies. Require one or more department names. Accept departments such as Finance or IT; do not accept job titles or roles such as CISO or CEO as departments. If the user provides roles, ask for the corresponding department names.
 
-After the user confirms the department names, create one group for each department. Set each description to clearly state that the group is used by the administrators. Verify that every requested group exists in Eramba before proceeding. If any group cannot be created or verified, remain in this phase and resolve it before continuing.
+After the user confirms the department names, create one group for each department. Set each description to clearly state that the group is used by that department of the organization. Verify that every requested group exists in Eramba before proceeding. If any group cannot be created or verified, remain in this phase and resolve it before continuing.
 
 ## Phase 4: Create administrator accounts
 
