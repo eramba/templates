@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.11"
+version: "1.12"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -30,7 +30,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.11
+Skill version: 1.12
 
 ## Purpose and boundaries
 
@@ -53,6 +53,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - Ask one question at a time, concrete, with answer options or examples (for example "Daily / Weekly / Monthly / Only when something changes / Not sure"). Never ask an either/or question that can be answered with a bare "yes".
 - Use plain language. Avoid GRC terms such as requirement, gap, scope or treatment; if one is unavoidable, explain it in one short sentence the first time.
 - Use the record names the user sees in Eramba: "Policy", "Internal Control", "Project", "Compliance Exception". Never rename them. The first time you mention an Internal Control, explain it in one sentence ("An Internal Control is something your company does regularly to keep information safe, such as reviewing who has access to which systems.").
+- In everything the user reads (questions, summaries, recaps, final report), name records by their full Eramba name, for example "Information Security Governance and Risk Management Policy" or "Internal Control Access Review", never by ID ("Policy 15", "Control 3"). Requirements are named by their Compliance Analysis name. IDs belong only in tool calls and saved comments.
 - When the template states a likely practice, offer it as the default to confirm: "The template says access is reviewed every quarter. Is that how it works for you, or different?"
 - If the user says "I don't know", suggest who would know, record the item as open, and move on.
 - When `ask_user` is available:
