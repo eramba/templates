@@ -1,2 +1,10 @@
+Set up our GRC team groups and admin accounts
+Create my default All Items views
+Adjust an imported policy and its controls to how we work
+Assess compliance coverage for a framework
+Design test schedules for our internal controls
+Build risk scenarios from our company domain
+Create awareness materials from a policy
+Create an online assessment questionnaire on a topic
 Show me controls that need attention
 Check an access policy against its requirements
