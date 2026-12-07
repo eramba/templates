@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.6"
+version: "1.7"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -19,7 +19,7 @@ Assess Compliance Coverage After Template Adjustment
 ## Description
 
 ```text
-Use after template policies and internal controls have been adjusted to company practice. For each compliance requirement, checks whether the adjusted policies and controls meet it, sets coverage and strategy, updates policy and control text when the user clarifies an existing practice, and proposes projects with suggested fixes for real gaps and compliance exceptions for parts that do not apply or are accepted.
+Use after template policies and internal controls have been adjusted to company practice. For each compliance requirement, checks whether the adjusted policies, Standards (and the eramba records they keep) and controls meet it, sets coverage and strategy, updates policy and control text when the user clarifies an existing practice, and proposes projects with suggested fixes for real gaps and compliance exceptions for parts that do not apply or are accepted.
 ```
 
 ## Skill
@@ -27,7 +27,7 @@ Use after template policies and internal controls have been adjusted to company 
 ```markdown
 # Assess Compliance Coverage After Template Adjustment
 
-Skill version: 1.6
+Skill version: 1.7
 
 ## Purpose and boundaries
 
@@ -37,7 +37,9 @@ This is step 2 of 3 in the template-based compliance workflow:
 2. **Assess compliance coverage** (this skill).
 3. Design internal control tests (skill "Design Internal Control Tests").
 
-The unit of work here is the **compliance requirement** (a Compliance Analysis item), not the policy, because one requirement is usually met by several policies and controls together. For each requirement, decide from the adjusted Policies and Internal Controls whether it is met, set its Strategy and Efficacy, and propose Projects for real work still to do and Compliance Exceptions for what does not apply or is accepted. When the user clarifies an existing practice during the assessment, update the Policy and Internal Control text so the records stay the single source of truth.
+The unit of work here is the **compliance requirement** (a Compliance Analysis item), not the policy, because one requirement is usually met by several policies and controls together. For each requirement, decide from the adjusted Policies, Standards and Internal Controls whether it is met, set its Strategy and Efficacy, and propose Projects for real work still to do and Compliance Exceptions for what does not apply or is accepted. When the user clarifies an existing practice during the assessment, update the Policy, Standard and Internal Control text so the records stay the single source of truth.
+
+A Standard is a Policy record of Document Type Standard that gives exact settings (technical Standard) or describes a record the organization keeps (record Standard), either as items in an eramba module or as a document. It is one more linked record: it must be adjusted before a requirement is scored, and it is evidence only for the requirements and controls it is directly linked to.
 
 Coverage reflects design: what the adjusted documents and the user's reported practice say. Until controls are tested in step 3, label the result as design coverage, not proof of operating effectiveness. Never certify compliance.
 
@@ -63,9 +65,9 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - If the user has not named a scope, ask which one to assess: one requirement, one chapter, one package, or the requirements linked to a specific Policy or Internal Control.
 - List the Compliance Analysis items in scope with `list_section_items` on `compliance-managements`, using filters from `get_section_config`.
 - Run the readiness check on the whole scope before assessing anything; never stop after a first page or batch. For a large scope, start from the adjusted side: find the Policies and Internal Controls that have a step-1 comment, then list the in-scope requirements linked to them and check their other linked records. Every other requirement in scope is not ready. Batches of up to 10 apply only to the assessment of ready requirements; show progress between batches.
-- **Readiness check (blocking)**: for each requirement, use its linked Policies and Internal Controls. A requirement is ready only when it has at least one linked Policy or Internal Control and every linked Policy and Internal Control has a "Template adjustment record (step 1)" comment. Do not use dynamic statuses for this. When talking to the user, say a record "has been adjusted with the template adjustment skill" (or "has not been adjusted yet"); do not show the comment name. Do not assess a requirement that is not ready, even if the user asks. Continue with the ready requirements only; if none are ready, stop.
-- Report not-ready requirements grouped, not one per line: 1) per Policy or Internal Control still to adjust, its name and how many requirements it would unlock (with their item IDs), sorted by that count, one line per record, suggesting step 1 for the top ones; 2) requirements with no linked Policy or Internal Control, as one list of item IDs, explaining that nothing in Eramba addresses them yet and suggesting to link an existing Policy or Internal Control or import a template for them.
-- Never end on a blocked report alone. When records are still to adjust, ask as the last step (with `ask_user` when available): "Do you want to adjust <top record name> now? It takes about <estimate> minutes." with "Yes, start now" / "Later". If several records block the same requirements, name them together, since step 1 adjusts a Policy with its linked procedures and Internal Controls in one run. On "Yes", load the skill "Adjust Policy and Internal Control Templates to Company Practice" with `get_skill` and follow it for that record; when it finishes, offer to return here for the requirements it unlocked.
+- **Readiness check (blocking)**: for each requirement, use its linked Policies (including Standards and procedures) and Internal Controls. A requirement is ready only when it has at least one linked Policy or Internal Control and every linked Policy, Standard and Internal Control has a "Template adjustment record (step 1)" comment. A Standard that still holds an unfilled double-brace placeholder (for example `{{MDM_TOOL}}`) counts as not adjusted, since its setting cannot be implemented without the tool. Do not use dynamic statuses for this. When talking to the user, say a record "has been adjusted with the template adjustment skill" (or "has not been adjusted yet"); do not show the comment name. Do not assess a requirement that is not ready, even if the user asks. Continue with the ready requirements only; if none are ready, stop.
+- Report not-ready requirements grouped, not one per line: 1) per Policy, Standard or Internal Control still to adjust (name Standards separately from policies, with their parent policy, since step 1 adjusts a Standard in its parent policy's run), its name and how many requirements it would unlock (with their item IDs), sorted by that count, one line per record, suggesting step 1 for the top ones; 2) requirements with no linked Policy or Internal Control, as one list of item IDs, explaining that nothing in Eramba addresses them yet and suggesting to link an existing Policy or Internal Control or import a template for them.
+- Never end on a blocked report alone. When records are still to adjust, ask as the last step (with `ask_user` when available): "Do you want to adjust <top record name> now? It takes about <estimate> minutes." with "Yes, start now" / "Later". If several records block the same requirements, name them together, since step 1 adjusts a Policy with its linked procedures, Standards and Internal Controls in one run; for a Standard, offer its parent Policy. On "Yes", load the skill "Adjust Policy and Internal Control Templates to Company Practice" with `get_skill` and follow it for that record; when it finishes, offer to return here for the requirements it unlocked.
 - Give a time estimate for the ready requirements: about 1 minute per requirement whose obligations the records already answer, 3 minutes per requirement that needs questions, plus 5 minutes for the final review. Check the step-1 comments before estimating.
 
 ## 2. Gather evidence per requirement
@@ -73,7 +75,8 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 Before asking the user anything about a requirement, collect:
 
 - The requirement's item ID, name, description, and additional information. Some instances store the additional information inside the description after a line "Additional Information:"; treat only the text before that line as the requirement statement.
-- The current content of each linked Policy (`get_policy_content`) and the description of each linked Internal Control.
+- The current content of each linked Policy and Standard (`get_policy_content`) and the description of each linked Internal Control. A technical Standard gives the configured values; a record Standard's step-1 comment says whether the record is kept, where and by whom.
+- For a Standard whose statement 1.1 says the record is kept in an eramba module (section 1 "Record Use"), list that module's items with `list_section_items` (the step-1 comment names those created) and read the fields the Standard's statements name and the items' comments for approvals and reviews. These items are the evidence, not the Standard text. Never read risk modules: risk treatment is evidenced only by the step-1 comment on its document.
 - The step-1 comments on those records: their "Facts:" line and every item line, including lines marked "none linked" whose subject clearly relates to the requirement.
 - Earlier step-2 results in this session and in the Description of other assessed requirements that share the same Policies.
 - Existing linked Projects and Compliance Exceptions, so you do not propose duplicates.
@@ -89,11 +92,16 @@ Before asking the user anything about a requirement, collect:
 - Ask the user only about Unknown obligations: at most 3 short questions per requirement, one at a time, each naming what the records already say. When two records contradict each other, quote both and ask which one is right.
 - If an obligation is still Unknown after the user's answer (for example "Not sure"), classify it Not met with the reason "no evidence", suggest who in the company would know, and list it as open in the summary so a later run can revisit it.
 - A step-1 item line with `intended: no` is a decision the user already made not to do it. Classify the obligation Not met and propose it as an accepted gap (Compliance Exception, section 6) without asking again whether they plan to close it. Lines with `intended: yes` or `unknown` lead to Projects as usual. `[UPDATED]` lines are information only.
+- Standards:
+  - An obligation to document settings, or to keep a register, plan, inventory or log, is Met only when the linked Standard is adjusted and its step-1 comment or text shows the record is kept or the settings applied. The template alone is not evidence. `[GAP] record not kept` makes it Not met.
+  - Record kept in an eramba module: Met when items exist, the fields the Standard names are filled, and reviews or audits are within the Standard's frequency. An empty module is Not met ("record not kept"); missing fields or overdue reviews are Not met with that reason.
+  - A Standard value weaker than the requirement or than its parent Policy (for example a 90-day remediation deadline against a 30-day requirement) makes the obligation Not met; report it as a finding naming both values.
+  - A Payment Card section recorded as `[NOT RELEVANT]` in a Standard's step-1 comment makes its PCI DSS obligations Not applicable with that reason, as for policies.
 - If an obligation is only partly met, split it into smaller obligations until each one is Met or Not met. Do not use half scores.
 
 ## 4. Write clarifications back to the records
 
-- When an answer shows that the organization already does something the Policy or Internal Control text does not say, or says differently, propose the exact text change to that Policy and Internal Control (and to any related Policy or procedure with the same contradiction), following the step-1 writing rules: positive statements of what is done, no placeholders, no "does not" statements. The obligation then counts as Met, based on the corrected text.
+- When an answer shows that the organization already does something the Policy, Standard or Internal Control text does not say, or says differently (including a setting value or where a record is kept), propose the exact text change to that record (and to any related Policy, procedure or Standard with the same contradiction), following the step-1 writing rules: positive statements of what is done, no placeholders, no "does not" statements. The obligation then counts as Met, based on the corrected text.
 - Never create a Project only to document a practice that already exists; update the text instead.
 - Add the text changes to the approval in section 7, and add a short "Coverage clarification (step 2)" comment to each changed record listing what changed and which requirement it supports.
 
@@ -114,6 +122,7 @@ Before asking the user anything about a requirement, collect:
 - Group gaps that share the same owner group and the same outcome into one project, even across several requirements; link it to all of them. Do not create one project per obligation unless the work is different.
 - Before proposing, check existing projects linked to the requirement, Policy, or Internal Control; extend an existing one instead of duplicating it.
 - Each proposal states: the problem (which obligations of which requirements are not met and why), a suggested way to fix it that fits the company's size and practices from the step-1 facts (for example, for a 1–10 person company, a one-page checklist rather than a new department), the Policies and Internal Controls to update when it is done, and 2–5 concrete tasks. Mark the suggestion as a proposal the user can change. Do not invent budgets or specific products.
+- Standards: for a document record not kept, propose "Start keeping <record>" with the Standard's Record Layout as the suggested fix; for an empty or incomplete eramba module, propose "Create <records> in <module>" listing the fields the Standard requires; for a setting not applied, a project to apply the Standard's value on the named systems. Name the Standard to update when done.
 - Ask for the deadline and owner group. Always set the project start date to today's date. Propose the status "Ongoing" and ask the user to confirm or choose another status from the form's options; never save a status the user has not confirmed.
 - Save the tasks as Project Tasks through the supported Eramba form when it is available; otherwise list them in the project description.
 
@@ -124,13 +133,13 @@ Before asking the user anything about a requirement, collect:
 
 ## 7. Save
 
-- After the last requirement in the batch, the next message must be the consolidated summary. Show, for each requirement: strategy, coverage %, Efficacy, and the short obligation list; then the Policy and Internal Control text changes, the projects with their tasks, and the exceptions. Obtain the user's approval for the exact writes.
-- Save in this order, without waiting for another user message between steps unless a tool requires a separate confirmation: 1) Policy and Internal Control text changes and their clarification comments; 2) projects (with tasks) and exceptions; 3) each Compliance Analysis item through `get_section_form` (operation `update`): Strategy, Efficacy, Description, and links to the approved projects and exceptions, preserving existing links. The project form may have no fields for related records: in that case link the project from the other side, through the Projects field of the Compliance Analysis item and the related-projects field of each affected Policy and Internal Control, preserving their other values. In Description, write: obligations, classifications, the coverage calculation, "design coverage, not tested", and the date.
+- After the last requirement in the batch, the next message must be the consolidated summary. Show, for each requirement: strategy, coverage %, Efficacy, and the short obligation list; then the Policy, Standard and Internal Control text changes, the projects with their tasks, and the exceptions. Obtain the user's approval for the exact writes.
+- Save in this order, without waiting for another user message between steps except the per-item confirmations below or when a tool requires one: 1) Policy, Standard and Internal Control text changes and their clarification comments; 2) projects (with tasks) and exceptions, one at a time: before each, show its name and fields and ask "Create this item?" with "Yes" / "Skip", and leave a skipped one's obligations Not met; 3) each Compliance Analysis item through `get_section_form` (operation `update`): Strategy, Efficacy, Description, and links to the approved projects and exceptions, preserving existing links. The project form may have no fields for related records: in that case link the project from the other side, through the Projects field of the Compliance Analysis item and the related-projects field of each affected Policy and Internal Control, preserving their other values. In Description, write: obligations, classifications, the coverage calculation, "design coverage, not tested", and the date.
 - If the tools require a second approval because new record IDs are only known after creation, request it immediately in the same turn, explaining in one sentence what it completes.
 - If any approval is declined, expires, or a write fails, stop and report exactly what was saved and what was not, by record name, and offer to retry only the missing part. Never leave the user believing the assessment was saved when it was not.
 - Use MCP tools only. Read back every created and updated record and report only what read-back confirms. If a write fails, do not retry blindly; read the record first.
 
 ## Finish
 
-Report, by name, for the assessed scope: requirements by strategy, coverage of each requirement below 100%, Policies and Internal Controls updated, projects and exceptions created, and requirements blocked as not ready with the records they still need adjusted. Suggest step 3 for the Internal Controls that support the most requirements marked Compliant. If later test results fail, run this skill again for the affected requirements.
+Report, by name, for the assessed scope: requirements by strategy, coverage of each requirement below 100%, findings on Standard values, Policies, Standards and Internal Controls updated, projects and exceptions created, and requirements blocked as not ready with the records they still need adjusted. Suggest step 3 for the Internal Controls that support the most requirements marked Compliant. If later test results fail, run this skill again for the affected requirements.
 ```
