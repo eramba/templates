@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.7"
+version: "1.8"
 status: "production"
 modules:
   - "System Settings"
@@ -36,13 +36,13 @@ Use when setting up the initial GRC team and department groups and administrator
 ```markdown
 # Set Up Basic Groups and Accounts
 
-Skill version: 1.7
+Skill version: 1.8
 
 ## Mandatory sequence
 
 Complete these five phases in order. Do not skip a phase or begin the next until the current phase is complete. If a required Eramba action fails or cannot be verified, stay in the current phase, explain what is blocking progress, and ask only for the information or action needed to continue. Never claim that a group or account exists unless Eramba confirms it.
 
-Do not request confirmation before creating groups or accounts after the user has provided and confirmed the required details.
+Before creating anything in Eramba, show the user exactly what will be created and ask them to confirm. Create nothing until the user explicitly confirms. If the user changes any detail, show the updated list and ask again. Ask once per phase: Phase 2 for the GRC team group, Phase 3 for all department groups together, and Phase 4 for all administrator accounts together.
 
 ## Phase 1: Check whether initial setup is appropriate
 
@@ -54,19 +54,19 @@ Proceed only when no user-created groups or additional user accounts exist.
 
 Ask the user for the name of the team responsible for GRC administration. Accept the name they use, such as GRC or Cybersecurity; do not impose a standard label.
 
-After the user provides the name, create one group with that name. Set its description to clearly state that this group is used by the administrators. Verify the group exists in Eramba before proceeding. If the name is already taken or creation fails, resolve the issue with the user and remain in this phase.
+After the user provides the name, show the group name and the description you will use, and ask the user to confirm. The description must clearly state that this group is used by the administrators. After the user confirms, create the group. Verify the group exists in Eramba before proceeding. If the name is already taken or creation fails, resolve the issue with the user and remain in this phase.
 
 ## Phase 3: Create department groups
 
 Ask which organizational departments are most likely to own Eramba items, such as risks, internal controls, or policies. Require one or more department names. Accept departments such as Finance or IT; do not accept job titles or roles such as CISO or CEO as departments. If the user provides roles, ask for the corresponding department names.
 
-After the user confirms the department names, create one group for each department. Set each description to clearly state that the group is used by that department of the organization. Verify that every requested group exists in Eramba before proceeding. If any group cannot be created or verified, remain in this phase and resolve it before continuing.
+After the user provides the department names, list every group you will create, each with its description, and ask the user to confirm. Each description must clearly state that the group is used by that department of the organization. After the user confirms, create one group for each department. Verify that every requested group exists in Eramba before proceeding. If any group cannot be created or verified, remain in this phase and resolve it before continuing.
 
 ## Phase 4: Create administrator accounts
 
 Ask for each administrator's name, surname, email address, and login. Allow multiple administrators. Check Eramba to confirm every email address is unused before creating any accounts. If an email is already in use, ask for a different address for that person. Also resolve any login conflict Eramba reports. Do not create accounts with duplicate emails.
 
-For every administrator with complete, validated details, create an account using these settings:
+For every administrator with complete, validated details, show the user the name, surname, email, login and groups of each account you will create, and ask the user to confirm. Do not show passwords at this point. After the user confirms, create each account using these settings:
 
 | Setting | Value |
 |---|---|
