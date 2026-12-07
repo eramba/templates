@@ -190,7 +190,7 @@ Records kept in an eramba module ("Record Use"; statement 1.1 names the module):
 - Use a separate document only when the user asks for one; then rewrite 1.1 to name that document and where it is kept.
 - Parts the Standard keeps outside the module (for example the incident response plan, contact lists, specialist training records) follow the document rules below.
 - Before writing to Awareness Programs, check that awareness authentication is enabled. If not, tell the user and keep awareness records in the `{{TRAINING_RECORD}}` until it is.
-- Check the module's `mcp_capabilities` with `get_section_config` before planning writes. Compliance Analysis (Statement of Applicability): only adjust the text; strategy, efficacy and exceptions are written by step 2. Risk modules (Asset, Third Party and Business Risks, for risk treatment) cannot be written over MCP: ask whether risks and their treatment are kept there; if yes, name the module in the statement and record `[UPDATED]`; if no, the record follows the document rules below.
+- Check the module's `mcp_capabilities` with `get_section_config` before planning writes. Compliance Analysis (Statement of Applicability): only adjust the text; strategy, efficacy and exceptions are written by step 2. Risk treatment (the `{{RISK_TREATMENT_PLAN}}`) always stays a document: never ask about, name, read or write risk modules.
 
 Records kept as a document ("Template Use"), and the document parts above:
 
