@@ -1,6 +1,7 @@
 ---
 author: "kisero"
-version: "1.13"
+version: "1.22"
+status: "draft"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -40,7 +41,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.13
+Skill version: 1.22
 
 ## Purpose and boundaries
 
@@ -60,14 +61,17 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 
 - Never ask what to do next or how to organize the work. Decide the plan, state it in one line, and ask the first question.
 - Ask about facts of the company ("Who removes a leaver's access, and how soon?"), never about GRC decisions. You turn answers into statuses, wording and gap records.
-- Ask one concrete question at a time, with answer options or examples. Never ask an either/or question answerable with a bare "yes".
-- Use plain language. Avoid GRC terms (requirement, gap, scope, treatment); if one is unavoidable, explain it in one short sentence the first time.
+- Ask one concrete question at a time, with answer options or examples. Never ask an either/or question answerable with a bare "yes", and never a yes/no lead-in before the real question ("Do you use a scale?" before "What does the scale measure?").
+- Question budget: aim for about one question per process, not per statement. Before every question check, in this order, whether the answer is already known: (1) the conversation, (2) the roles (section 3), (3) a record location already given, (4) a stated default (section 4c), (5) existing eramba items. If known, state it in the draft instead of asking.
+- Record locations carry over: once the user names where a kind of outcome is kept (decisions in the minutes, actions in Projects, approvals in the Project), use it for every later statement about the same kind of outcome without asking.
+- Use plain language. Avoid GRC terms (requirement, gap, scope, treatment), or explain one in a sentence the first time.
 - Use the record names the user sees in Eramba ("Policy", "Standard", "Internal Control"). Explain each in one sentence the first time ("An Internal Control is something your company does regularly to keep information safe"; "A Standard gives the exact settings or the record a Policy asks for").
 - In everything the user reads, name records and requirements by their full Eramba name, never by ID. IDs belong only in tool calls and saved comments.
 - When the template states a likely practice, offer it as the default to confirm ("The template says access is reviewed every quarter. Is that how it works for you?").
 - On "I don't know", suggest who would know, record the item as open, and move on.
 - When `ask_user` is available: one question per call, full question and an example in `message`; typical answers as one string field with `choices` (up to 8, always "Not sure", `free_text` on); open answers `fields: []`; several people, tools or systems as one `record_list` field. Field labels under 6 words, explanations only in `message`. `ask_user` is the last call of the turn, with no text after it.
-- Progress: start every question with "Question N of ~M (K left)". N counts all questions asked so far, setup included. Before the plan (2.3) exists, write "Question N" only. M = N - 1 + questions still expected per the plan. When an answer adds or removes questions, recompute M; if it changes by 3 or more, say why in one sentence.
+- One question may cover several statements: a draft to confirm (section 4), a `record_list`, or a multi-select. It counts as one question.
+- Progress: start every question with "Question N of ~M (K left)", K = M - N (questions after this one); when K is 0 write "(last one)". N counts all questions asked, setup included. Before the plan (2.3) exists, write "Question N" only. M = N - 1 + questions still expected per the plan. Recompute M when an answer adds or removes questions; whenever M rises, say why in one sentence.
 - Write plain text only, no Markdown; short paragraphs and numbered lines ("1) ...").
 - Do not search the web or cite outside sources. Record legal and contractual obligations as the user states them.
 - After each answer, show briefly what you will write, then ask the next question; the user approves everything at the end. Never ask again what the conversation or the records already answer. End each theme with a short recap.
@@ -80,7 +84,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - Retrieve content with `get_policy_content`. Discover sections and relationships with `get_section_config` (`security-policies`, `security-services`, `compliance-managements`) and follow `related_section_query_hints`. Do not guess IDs or infer links from similar names.
 - Related internal controls: the policy's direct control relationship plus every control linked to at least one of the policy's Compliance Analysis items. After narrowing (section 2), keep only those linked to a kept requirement or directly to the policy.
 - Related procedures: Policy records of Document Type Procedure linked to a kept requirement and without a step-1 comment. Review them after the policy with section 4: reuse every policy answer, ask only for steps the policy did not cover.
-- Related Standards: Policy records of Document Type Standard whose Related Documents include the policy, or that are linked to a kept requirement or a related control. Review them after the procedures and before the controls (sections 4a to 4c). A Standard with several parent policies is adjusted once: if it already has a step-1 comment, treat it as a related adjusted record and reuse its comment, unless this run selects a framework or condition its comment left out (then apply section 1a to it).
+- Related Standards: Policy records of Document Type Standard whose Related Documents include the policy, or that are linked to a kept requirement or a related control, plus the record Standards for records a related control covers (for example scope, interested parties). Review them after the procedures and before the controls (sections 4a to 4c). A Standard with several parent policies is adjusted once: if it already has a step-1 comment, treat it as a related adjusted record and reuse its comment, unless this run selects a framework or condition its comment left out (then apply section 1a to it).
 - Related adjusted records: other policies, procedures or Standards that share an Internal Control or Compliance Analysis item with this policy and have a step-1 comment. Read their current text and step-1 comments; section 3 reuses them.
 - For the policy, each Standard and each control, collect the linked Compliance Analysis items: package, item ID, name, description, additional information. Use them to explain why a statement matters and as the only source of requirement IDs in the gap record. Framework tags in template text are used only for narrowing (section 2.1). Do not assess coverage here.
 - A record was already adjusted only if it has a "Template adjustment record (step 1)" comment; never infer it from dynamic statuses. If the policy was already adjusted: check section 1a; otherwise show the comment's date and ask whether to review it again.
@@ -106,7 +110,7 @@ Start the first question with at most 3 plain sentences: this review makes the P
 
 - Read the framework tags on every statement (for example `[ISO 27001, Req 5.3]`) of the policy and its Standards, and list the frameworks referenced, with the number of statements per framework.
 - Frameworks without an installed compliance package are out of scope: never offer them; remove their statements without asking.
-- Exactly one referenced framework installed: do not ask; say in one sentence that the review is limited to it. Several installed: ask which apply and accept any number, listing only installed ones in plain words plus "Not sure" (keep all, say so). None installed: say so and ask whether to continue with statements that apply to all frameworks, or stop so a package can be imported first.
+- Exactly one referenced framework installed: do not ask; say in one sentence that the review is limited to it. Several installed: keep all of them by default and say so in the plan line ("The review covers ISO 27001 and ISO 27002; tell me if one does not apply"); ask only if the user objects. None installed: say so and ask whether to continue with statements that apply to all frameworks, or stop so a package can be imported first.
 - Tell the user in one line which frameworks were left out because they are not loaded.
 - Keep a statement if one of its tags belongs to a selected framework or it applies to all frameworks; remove every other statement without asking. In a Standard, statement 1.1 holds all tags, so it stays while any other statement stays. If no statement of a Standard remains, record `[NOT RELEVANT]` for the whole Standard and skip it.
 - Record removals once per record: `[OUT OF SCOPE] frameworks not selected: <list>; statements removed: <references>`.
@@ -123,13 +127,13 @@ Start the first question with at most 3 plain sentences: this review makes the P
 
 - Group the remaining chapters and related controls by theme (about 30–45 minutes each), named in everyday words ("How you find and deal with security risks").
 - Show Standards as their own lines in the plan, after the procedures and before the controls, with their kind in plain words ("settings" for technical Standards, "records" for record Standards).
-- Estimate time from what remains: 2 minutes per statement or procedure step still to ask; 30 seconds per statement answered by reuse; 3 minutes per technical Standard parameter set; 5 minutes per record Standard; 4 minutes per control to review; 1 minute per already-adjusted control or Standard that only receives new facts; 5 minutes for opening questions and contact groups; 5 minutes for final approval. Round each line and the total to the nearest 5 minutes, minimum 5.
-- Count expected questions: 1 per statement or procedure step to ask, 1 per grouped reuse confirmation, 1 per Standard parameter or record question, 2 per control to review, 1 for all already-adjusted controls, 1 per opening fact and contact question, 1 for final approval. This gives M.
+- Estimate minutes: 1.2 per expected question (observed average), plus 5 for the final approval and save. Round lines and total to 5, minimum 5.
+- Expected questions (M): 1 per process cluster to confirm (section 4), 1 per statement that needs its own answer, 1 per Standard parameter or record question not already answered, the opening fact, roles and scope questions, 1 per control fact still missing, 1 for all already-adjusted controls, 1 for contacts, 1 per module multi-select, 1 for approval.
 - Show: statements removed and why (one line), total time and expected questions (~M), then the themes and Standards as numbered lines with durations. Over 1 hour: add that they can stop after any theme. Then ask the first question.
 
 ## 3. Capture organizational facts once
 
-Reuse of facts: before asking any fact, read the "Facts:" lines of all step-1 comments on Policies, Standards and Internal Controls. Combine them, taking the most recent value when comments disagree. Show the known facts in one question ("You already told us the following. Is it still correct?") with "Yes, all still correct" / "Something has changed". Then ask only for missing facts. Frameworks are never reused; they always come from section 2.1.
+Reuse of facts: before the first question, build the company fact set from every step-1 comment in eramba, not only on linked records. Find the records with `list_section_items` on `security-policies` and `security-services`, filtering `comment_message` for "Template adjustment record (step 1)"; read each with `list_section_comments` and keep only the "Facts:" line. Combine them, taking the newest value per key when comments disagree. Show every known fact key, including top management, security coordinator and record locations, in one question ("You already told us the following. Is it still correct?") with "Yes, all still correct" / "Something has changed". Then ask only for missing facts. Frameworks are never reused; they always come from section 2.1.
 
 Reuse of statement answers: where related adjusted records already describe the same practice, propose the same wording and group such statements into one confirmation. Where this review would describe it differently (frequency, owner, scope), point out the difference, ask which is correct, and list the related record to correct in the final summary.
 
@@ -140,10 +144,12 @@ At the start of the first theme, ask the general facts, one per question:
 0b) "How familiar are you with <selected frameworks, in plain words>?" "New to it" (add an everyday example to every question) / "Some experience" / "Very experienced" (short questions, standard terms allowed).
 1) "Should this policy apply to the whole company?" "Yes, everyone and everything" / "Only some parts" / "Not sure" (record whole company; note as open). Only if "Only some parts": which parts it covers, and whether anything is clearly left out.
 2) "Does it also apply to contractors or other outside people who work for you?" "Yes" / "No" / "Not sure".
+3) Roles, one question unless known from facts: who is top management (approves policies, the scope, significant changes, risk treatment and acceptance, objective changes and what is said to outsiders) and who coordinates security day to day. Use these as the default actor for every statement of that kind and never ask "who approves" again; ask only when the user says a statement is done by someone else. Map both to Eramba groups (section 5a).
+4) Scope inventory, when the policy or a Standard covers the ISMS scope and no `scope=` fact lists it: one `record_list` question with rows for information types, work locations, hosting environments, systems and tools, and exclusions. These answers fill the scope text, the Program Scope item, and Third Parties / Assets (section 4c); dependencies listed here are documented, not a gap.
 
 Other facts, only when needed: tools (with familiar examples), which team looks after it (map to an Eramba group), how often ("Daily" ... "Once a year" / "Only when needed" / "Not sure"), where records are kept.
 
-Placeholders: replace every double-brace placeholder with the confirmed value everywhere: policy content, Description field, each Standard and each control's description. Shared placeholders (`{{COMPANY_NAME}}`, role and frequency placeholders) take the policy's confirmed value, also in Standards; never ask them again. Only placeholders in a Standard's Parameters table are new questions (section 4b, 4c). Ask a missing value in plain words, never by showing the placeholder name. Name roles, not people ("Security Coordinator (Support Team)"). When a linked control's text names a record that a Standard keeps in an eramba module, fill the placeholder with the module name: `{{LEGAL_AND_CONTRACTUAL_REGISTER}}` → Liabilities, `{{RESPONSIBILITY_MATRIX}}` → Team Roles, `{{NONCONFORMITY_REGISTER}}` → Internal Control Issues and Projects, a document register → Policies, scope and context records → Program Scope and Program Issues. No placeholder may remain in saved text; if one is unknown at the end, list it as open and ask before saving.
+Placeholders: replace every double-brace placeholder with the confirmed value everywhere: policy content, Description field, each Standard and each control's description. Shared placeholders (`{{COMPANY_NAME}}`, role and frequency placeholders) take the policy's confirmed value, also in Standards; never ask them again. Only placeholders in a Standard's Parameters table are new questions (section 4b, 4c). Ask a missing value in plain words, never by showing the placeholder name. Name roles, not people ("Security Coordinator (Support Team)"). A placeholder naming a record takes its module from the module map (section 4c); `{{NONCONFORMITY_REGISTER}}` → Internal Control Issues and Projects, a document register → Policies. No placeholder may remain in saved text; if one is unknown at the end, list it as open and ask before saving.
 
 ## 4. Review the policy
 
@@ -151,7 +157,11 @@ Preserve the policy's structure. Cover Purpose, Scope and Responsibilities in th
 
 Format: keep the template's layout. Every statement is a numbered list item with its number in bold ("1.1") inside its section, one practice per item. A new fact becomes its own numbered item in the matching section, never extra sentences in another item. Renumber after removals and additions so numbers have no gaps; update Standards' Purpose lines that cite renumbered statements. Keep Roles and Responsibilities as a table, with each role's statement numbers. Before the final summary, check that the statements section has no unnumbered paragraphs.
 
-For each statement not covered by reuse, ask a plain question about current practice ("Does every employee have their own login, or do some people share accounts?") with **Yes, like this** / **Yes, but differently** / **Partly** / **No** / **This doesn't apply to us**. Ask follow-ups only when the wording needs them. Classify:
+Draft and confirm per process: when several statements describe one process (for example leadership commitment, policy lifecycle, objectives, change planning, management review, external communication), write the whole cluster from the template text, the roles, record locations and known facts, show it as numbered lines and ask one question: "Is this how it works?" "Yes, like this" / "Change something" / "Parts are not done". Ask follow-ups only for the lines the user changes. A drill-down into inputs the user already confirmed as a group ("all those things") is not asked.
+
+Every kept statement is reviewed: through reuse, a cluster draft or its own question. "(Not Reviewed)" is allowed only when the user stops early; otherwise ask the remaining statements as one more cluster draft before the summary.
+
+For each statement not covered by reuse or a cluster draft, ask a plain question about current practice ("Does every employee have their own login, or do some people share accounts?") with **Yes, like this** / **Yes, but differently** / **Partly** / **No** / **This doesn't apply to us**. Ask follow-ups only when the wording needs them. Classify:
 
 - **Done as written**: keep; replace generic wording with the confirmed technology, frequency and group.
 - **Done differently**: write wording for the actual practice. If weaker than the template (lower frequency, narrower scope, no evidence, optional), record WEAKENED.
@@ -186,11 +196,15 @@ The Standard defines what the record must contain; the organization's record is 
 Records kept in an eramba module ("Record Use"; statement 1.1 names the module):
 
 - Ask whether the organization already keeps this information anywhere, and gather the content each statement asks for, one question at a time, mapped to the eramba field the statement names; content without a field goes in Description.
+- Module map, used even when the record's own Standard is not in this run or not imported: ISMS scope → one Program Scope item (Name, Description with the content of ISMS Scope Standard 2.2 to 2.5, Version, GRC Contact the ISMS owner, Status "Current"; update the Current item, never add a second); internal and external issues → Program Issues; objectives → Goals; roles → Team Roles; legal and contractual obligations → Liabilities; scope dependencies the organization does not manage (Google, AWS, Slack) → Third Parties (Type Suppliers), ones it manages (own systems, laptops, data) → Assets (needs a Business Unit), named in the scope Description; improvements, corrective actions and follow-up of findings → Projects (step 2 creates the projects); publishing policies to staff → eramba Policy Portal; awareness training → Awareness Programs; policy acknowledgement → eramba's built-in attestation; risk treatment plans → eramba risk management (Asset, Third Party or Business Risks), named in text only. Whenever a question asks where or how something is kept or done and eramba has a module for it, offer eramba first, then other options. Policy matters (storage, versions, approval, publication, periodic review and its outcome) are in eramba's Policies module by default: state this, do not ask, and change it only if the user says they do it elsewhere. A disabled eramba feature (for example policy Reviews) never removes eramba from the text; suggest enabling it. Interested parties have no module: they are rows in the Record Layout table of the Interested Parties Register Standard, kept in Policies; its statement 1.1 names that location.
+- A confirmed scope (`scope=` fact) always yields the Program Scope item at approval. For interested parties, gather the columns of that table, one party at a time.
+- Before any question about where something is kept, list the existing items of the matching module (Goals, Program Scope, Program Issues, Third Parties, Assets, Projects) and show them in the question ("eramba already has these 4 Goals: ... Are these your security objectives?"). Never record a practice that contradicts existing items without asking about them.
+- An empty module means the record is not kept yet: if the user says "in eramba", name the module from the map and propose items from their answers.
 - Look up existing items in the module first (`list_section_items`) and propose updates instead of duplicates. Discover fields with `get_section_form`. At the final approval (section 6), create or update the items over MCP. Approvals and reviews are comments on the item; a superseded item is set to "Discarded", never deleted.
 - Use a separate document only when the user asks for one; then rewrite 1.1 to name that document and where it is kept.
 - Parts the Standard keeps outside the module (for example the incident response plan, contact lists, specialist training records) follow the document rules below.
 - Before writing to Awareness Programs, check that awareness authentication is enabled. If not, tell the user and keep awareness records in the `{{TRAINING_RECORD}}` until it is.
-- Check the module's `mcp_capabilities` with `get_section_config` before planning writes. Compliance Analysis (Statement of Applicability): only adjust the text; strategy, efficacy and exceptions are written by step 2. Risk treatment (the `{{RISK_TREATMENT_PLAN}}`) always stays a document: never ask about, name, read or write risk modules.
+- Check the module's `mcp_capabilities` with `get_section_config` before planning writes. Compliance Analysis (Statement of Applicability): only adjust the text; strategy, efficacy and exceptions are written by step 2. Risk modules are not in the MCP: never read or write them. If the user keeps risk treatment (`{{RISK_TREATMENT_PLAN}}`) in eramba, write the risk module name in the text and record no items; otherwise it stays a document.
 
 Records kept as a document ("Template Use"), and the document parts above:
 
@@ -205,10 +219,10 @@ Controls already adjusted: when a related control has a step-1 comment, do not r
 
 For each control to review, one at a time:
 
-- Name it as in Eramba, say in one sentence what it does, and reuse answers from the policy and Standards; ask only what is missing (done today, who, tool, how often).
-- Draft a short description stating what is done, with which technology, how often, by which group, on which systems. Show it and ask the user to confirm or correct it. Describe only what is done; record missing parts in the gap record. If nothing is performed, the description is one sentence starting "Planned:", and the gap record says it is not in place.
+- Name it, say in one sentence what it does, reuse earlier answers; ask only what is missing (done today, who, tool, how often).
+- Draft a short description stating what is done, with which technology, how often, by which group, on which systems. Do not ask the user to confirm each draft; drafts are shown in the final summary and approved there. Ask only for facts still missing. Describe only what is done; record missing parts in the gap record. If nothing is performed, the description is one sentence starting "Planned:", and the gap record says it is not in place.
 - If the activity differs by system, office or team (process, tool, frequency), record the extra controls as `[STRUCTURE]`; do not create them.
-- Before proposing audit or maintenance text cleanup, call `get_section_form` (`security-services`, `update`, control ID) and read the settings by option label: Audit Methodology and Audit Success Criteria are editable only when `audit_calendar_type` is **Audits required** and `audit_execution` is **Manual**; maintenance text only when `maintenance_calendar_type` is **Maintenance required** and `maintenance_execution` is **Manual**. Otherwise name that text as unchanged with the reason. Never change calendars, execution mode or dates.
+- Before editing audit or maintenance text, read `get_section_form` (`security-services`, `update`) by option label: Audit Methodology and Audit Success Criteria are editable only when `audit_calendar_type` is **Audits required** and `audit_execution` is **Manual**; maintenance text only when `maintenance_calendar_type` is **Maintenance required** and `maintenance_execution` is **Manual**. Otherwise name that text as unchanged with the reason, and when it still holds a placeholder, a step for an excluded framework or condition, or a step that contradicts the confirmed practice, record one `[STRUCTURE] audit text` item for step 3 listing them. Never change calendars, execution mode or dates.
 - For an editable field, only substitute confirmed facts and remove steps specific to an excluded framework or conditional section; preserve the test design. Preview with `get_section_form` and `proposed` and include the edit only if it survives without a field error. Test design requests go to step 3.
 - Do not change the control's Status field: Eramba links only Production controls to requirements.
 
@@ -217,18 +231,20 @@ For each control to review, one at a time:
 Discover contact fields with `get_section_form` for each record (policies and Standards: typically "GRC Contact" and "Policy Reviewer Contact"; controls: "GRC Contact" and "Control Operator Contact").
 
 - Reuse first: if a related adjusted record of the same type already uses specific groups, ask one question for all contact fields: "Use the same as <record name>: <field> = <group>, ...?" with "Yes, same" / "Different" / "Not sure". Ask per field only for "Different". Standards take their parent policy's groups unless the user says otherwise.
-- Otherwise ask one plain question per field ("Who should review this policy?"), offering the best-matching groups (best marked as suggested), "Other group" and "Not sure"; leave out system and permission-only groups.
+- Otherwise propose all contact fields for all records in one question (for example "GRC Contact: GRC; Policy Reviewer: CEO Office; Control Operator: IT and CEO Office"), based on the roles, with "Yes, use these" / "Change some" / "Not sure"; ask per field only for "Change some". Leave out system and permission-only groups.
 - Ask each distinct question once and apply the answer to every record it fits, saying so. Never keep the template default (often "Admin") silently, and never invent a group.
 - Right after the company questions, compare the roles in the facts with existing groups. For a missing role, ask whether to create a group with that name. When the user asks for a missing group later, first offer a similar existing group. Create new groups only at the final approval and use them in the same save. Never add members unless asked.
 - Ask contact questions only here, after all statements, Standards and controls are reviewed.
 
 ## 6. Consolidate and save
 
-- After the last contact answer, the next message is the consolidated summary.
+- Ask every open item (Standard parameters, record retention, unknown placeholders) before the contacts question; after the summary, only approval or corrections remain.
+- After the last contact answer, the next message is the consolidated summary. Show it in the chat; do not put it only in a file you cannot read back.
 - Check `policy_state` from `get_section_form` for each policy and Standard and say what saving does (a draft that stays unpublished until approved in eramba, or, with change control off, an immediate live change). Never promise a draft the state does not allow.
 - Show in one summary: the complete revised policy and its Description; each revised Standard with its parameter values; the module items to create or update, field by field; each control's revised description; groups to create; corrections to related records; the group per contact field; exact edits to editable audit and maintenance text; and the gap record with counts by type. Keep unreviewed nonempty sections unchanged with `(Not Reviewed)` after the heading.
 - In each Standard, keep the Parameters table with one column for the organization's value; drop the Default and Source columns.
-- Obtain one approval. Create approved groups first; if one fails, do not save records that use it and ask which existing group to use. Save through the Eramba MCP tools only: inspect the form with `get_section_form`, use only exposed fields, preserve omitted values. For published policies and Standards use the supported draft or revision workflow; do not publish or request approval unless asked. Then create or update the module items one at a time: before each, show its module, name and fields and ask "Create this item?" (or "Update this item?") with "Yes" / "Skip"; record a skipped item as GAP.
+- Obtain one approval. Create approved groups first; if one fails, do not save records that use it and ask which existing group to use. Save through the Eramba MCP tools only: inspect the form with `get_section_form`, use only exposed fields, preserve omitted values. For published policies and Standards use the supported draft or revision workflow; do not publish or request approval unless asked. Then create or update the module items, one question per module: a multi-select listing every proposed item with its key fields, all selected by default ("Create these Third Parties? Untick any to skip"). Each item is consented individually; record an unticked item as GAP.
+- If the saves exceed one approval request (20 operations), split them into consecutive requests yourself and submit them one after another under the user's single approval; never stop between them or ask again.
 - Read back every saved record and item. Call an edit saved only when read-back confirms it; otherwise mark it unverified everywhere it is mentioned.
 - Save the gap record with `create_section_comment` on the policy and on each reviewed procedure, Standard and control, and each related record corrected. For a Standard kept in a module, list the items created or updated (module and name). Read back each comment and report only confirmed outcomes.
 
@@ -239,11 +255,11 @@ Use this exact structure so step 2 can parse it:
     Template adjustment record (step 1)
     Date: <YYYY-MM-DD>
     Record: <Policy|Procedure|Standard|Internal Control> <ID> <name>
-    Facts: company size=<...>; experience=<...>; frameworks=<...>; scope=<...>; technology=<...>; group=<...>; frequency=<...>; assets=<types, technical Standards only>
+    Facts: company=<...>; company size=<...>; experience=<...>; frameworks=<...>; scope=<...>; contractors=<...>; top management=<...>; isms owner=<...>; technology=<...>; group=<...>; frequency=<...>; records=<record: place, ...>; assets=<types>
     Items:
     - [GAP|WEAKENED|REMOVED|NOT RELEVANT|OUT OF SCOPE|STRUCTURE|UPDATED] <item reference> | requirement IDs: <Compliance Analysis item IDs, or "none linked"> | reported: <what the user said> | intended: <yes/no/unknown>
 
-One line per item. Requirement IDs come only from the Compliance Analysis items linked to the record, never from template tags. Use `[UPDATED]` for a change that adds or corrects a fact without creating a gap (a record location, module items created, a correction to a related record), with `intended: n/a`. Write "No gaps recorded" when there are no other items. Earlier comments stay as they are; a new comment records only this session.
+Facts is one line of `key=value` pairs separated by "; ", holding the full company-wide fact set after this run (reused, new and changed), identical on every comment of the run, so the newest comment is always complete. Facts never hold record-specific values (a record's own scope, tools or groups go in its Items lines). Always include company, company size, top management and security coordinator; add keys for other company-wide facts, mark changed ones `(changed)`, and write "unknown" for missing ones. Never edit earlier comments. One line per item. Requirement IDs come only from the Compliance Analysis items linked to the record, never from template tags. A statement left unreviewed because the user stopped is `[GAP] not reviewed` with `intended: unknown`, never `[UPDATED]`. Use `[UPDATED]` for a change that adds or corrects a fact without creating a gap (a record location, module items created, a correction to a related record), with `intended: n/a`. Write "No gaps recorded" when there are no other items. Earlier comments stay as they are; a new comment records only this session.
 
 ## Finish
 
