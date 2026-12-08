@@ -1,7 +1,6 @@
-Set up our GRC team groups and admin accounts
-Create my default All Items views
-Adjust an imported policy and its controls to how we work
-Assess compliance coverage for a framework
+Set up your initial GRC team groups and admin accounts
+Adjust an imported template policy and its controls to how you work
+Assess compliance coverage for a framework (after adjusting templates)
 Design test schedules for our internal controls
 Build risk scenarios from our company domain
 Create awareness materials from a policy
