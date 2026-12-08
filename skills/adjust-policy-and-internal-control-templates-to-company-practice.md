@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.15"
+version: "1.16"
 status: "draft"
 modules:
   - "Policies"
@@ -41,7 +41,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.15
+Skill version: 1.16
 
 ## Purpose and boundaries
 
@@ -68,7 +68,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - When the template states a likely practice, offer it as the default to confirm ("The template says access is reviewed every quarter. Is that how it works for you?").
 - On "I don't know", suggest who would know, record the item as open, and move on.
 - When `ask_user` is available: one question per call, full question and an example in `message`; typical answers as one string field with `choices` (up to 8, always "Not sure", `free_text` on); open answers `fields: []`; several people, tools or systems as one `record_list` field. Field labels under 6 words, explanations only in `message`. `ask_user` is the last call of the turn, with no text after it.
-- Progress: start every question with "Question N of ~M (K left)". N counts all questions asked so far, setup included. Before the plan (2.3) exists, write "Question N" only. M = N - 1 + questions still expected per the plan. When an answer adds or removes questions, recompute M; if it changes by 3 or more, say why in one sentence.
+- Progress: start every question with "Question N of ~M (K left)", K = M - N (questions after this one); when K is 0 write "(last one)". N counts all questions asked, setup included. Before the plan (2.3) exists, write "Question N" only. M = N - 1 + questions still expected per the plan. Recompute M when an answer adds or removes questions; whenever M rises, say why in one sentence.
 - Write plain text only, no Markdown; short paragraphs and numbered lines ("1) ...").
 - Do not search the web or cite outside sources. Record legal and contractual obligations as the user states them.
 - After each answer, show briefly what you will write, then ask the next question; the user approves everything at the end. Never ask again what the conversation or the records already answer. End each theme with a short recap.
