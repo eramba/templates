@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.19"
+version: "1.20"
 status: "draft"
 modules:
   - "Policies"
@@ -41,7 +41,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.19
+Skill version: 1.20
 
 ## Purpose and boundaries
 
@@ -130,7 +130,7 @@ Start the first question with at most 3 plain sentences: this review makes the P
 
 ## 3. Capture organizational facts once
 
-Reuse of facts: before asking any fact, read the "Facts:" lines of all step-1 comments on Policies, Standards and Internal Controls. Combine them, taking the most recent value when comments disagree. Show the known facts in one question ("You already told us the following. Is it still correct?") with "Yes, all still correct" / "Something has changed". Then ask only for missing facts. Frameworks are never reused; they always come from section 2.1.
+Reuse of facts: before the first question, build the company fact set from every step-1 comment in eramba, not only on linked records. Find the records with `list_section_items` on `security-policies` and `security-services`, filtering `comment_message` for "Template adjustment record (step 1)"; read each with `list_section_comments` and keep only the "Facts:" line. Combine them, taking the newest value per key when comments disagree. Show the known facts in one question ("You already told us the following. Is it still correct?") with "Yes, all still correct" / "Something has changed". Then ask only for missing facts. Frameworks are never reused; they always come from section 2.1.
 
 Reuse of statement answers: where related adjusted records already describe the same practice, propose the same wording and group such statements into one confirmation. Where this review would describe it differently (frequency, owner, scope), point out the difference, ask which is correct, and list the related record to correct in the final summary.
 
@@ -243,11 +243,11 @@ Use this exact structure so step 2 can parse it:
     Template adjustment record (step 1)
     Date: <YYYY-MM-DD>
     Record: <Policy|Procedure|Standard|Internal Control> <ID> <name>
-    Facts: company size=<...>; experience=<...>; frameworks=<...>; scope=<...>; technology=<...>; group=<...>; frequency=<...>; assets=<types, technical Standards only>
+    Facts: company=<...>; company size=<...>; experience=<...>; frameworks=<...>; scope=<...>; contractors=<...>; top management=<...>; isms owner=<...>; technology=<...>; group=<...>; frequency=<...>; records=<record: place, ...>; assets=<types>
     Items:
     - [GAP|WEAKENED|REMOVED|NOT RELEVANT|OUT OF SCOPE|STRUCTURE|UPDATED] <item reference> | requirement IDs: <Compliance Analysis item IDs, or "none linked"> | reported: <what the user said> | intended: <yes/no/unknown>
 
-One line per item. Requirement IDs come only from the Compliance Analysis items linked to the record, never from template tags. Use `[UPDATED]` for a change that adds or corrects a fact without creating a gap (a record location, module items created, a correction to a related record), with `intended: n/a`. Write "No gaps recorded" when there are no other items. Earlier comments stay as they are; a new comment records only this session.
+Facts is one line of `key=value` pairs separated by "; ", holding the full fact set after this run (reused, new and changed), so the newest comment is always complete; add keys for other company-wide facts, mark changed ones `(changed)`, and write "unknown" for missing ones. Never edit earlier comments. One line per item. Requirement IDs come only from the Compliance Analysis items linked to the record, never from template tags. Use `[UPDATED]` for a change that adds or corrects a fact without creating a gap (a record location, module items created, a correction to a related record), with `intended: n/a`. Write "No gaps recorded" when there are no other items. Earlier comments stay as they are; a new comment records only this session.
 
 ## Finish
 
