@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.20"
+version: "1.21"
 status: "draft"
 modules:
   - "Policies"
@@ -41,7 +41,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.20
+Skill version: 1.21
 
 ## Purpose and boundaries
 
@@ -187,7 +187,7 @@ The Standard defines what the record must contain; the organization's record is 
 Records kept in an eramba module ("Record Use"; statement 1.1 names the module):
 
 - Ask whether the organization already keeps this information anywhere, and gather the content each statement asks for, one question at a time, mapped to the eramba field the statement names; content without a field goes in Description.
-- Module map, used even when the record's own Standard is not in this run or not imported: ISMS scope → one Program Scope item (Name, Description with the content of ISMS Scope Standard 2.2 to 2.5, Version, GRC Contact the ISMS owner, Status "Current"; update the Current item, never add a second); internal and external issues → Program Issues; objectives → Goals; roles → Team Roles; legal and contractual obligations → Liabilities; scope dependencies the organization does not manage (Google, AWS, Slack) → Third Parties (Type Suppliers), ones it manages (own systems, laptops, data) → Assets (needs a Business Unit), named in the scope Description; improvements, corrective actions and follow-up of findings → Projects (step 2 creates the projects); publishing policies to staff → eramba Policy Portal; awareness training → Awareness Programs; policy acknowledgement → eramba's built-in attestation; risk treatment plans → eramba risk management (Asset, Third Party or Business Risks), named in text only. Whenever a question asks where or how something is kept or done and eramba has a module for it, offer eramba first, then other options. Interested parties have no module: they are rows in the Record Layout table of the Interested Parties Register Standard, kept in Policies; its statement 1.1 names that location.
+- Module map, used even when the record's own Standard is not in this run or not imported: ISMS scope → one Program Scope item (Name, Description with the content of ISMS Scope Standard 2.2 to 2.5, Version, GRC Contact the ISMS owner, Status "Current"; update the Current item, never add a second); internal and external issues → Program Issues; objectives → Goals; roles → Team Roles; legal and contractual obligations → Liabilities; scope dependencies the organization does not manage (Google, AWS, Slack) → Third Parties (Type Suppliers), ones it manages (own systems, laptops, data) → Assets (needs a Business Unit), named in the scope Description; improvements, corrective actions and follow-up of findings → Projects (step 2 creates the projects); publishing policies to staff → eramba Policy Portal; awareness training → Awareness Programs; policy acknowledgement → eramba's built-in attestation; risk treatment plans → eramba risk management (Asset, Third Party or Business Risks), named in text only. Whenever a question asks where or how something is kept or done and eramba has a module for it, offer eramba first, then other options. Policy matters (storage, versions, approval, publication, periodic review and its outcome) are in eramba's Policies module by default: state this, do not ask, and change it only if the user says they do it elsewhere. A disabled eramba feature (for example policy Reviews) never removes eramba from the text; suggest enabling it. Interested parties have no module: they are rows in the Record Layout table of the Interested Parties Register Standard, kept in Policies; its statement 1.1 names that location.
 - A confirmed scope (`scope=` fact) always yields the Program Scope item at approval. For interested parties, gather the columns of that table, one party at a time.
 - An empty module means the record is not kept yet: if the user says "in eramba", name the module from the map and propose items from their answers.
 - Look up existing items in the module first (`list_section_items`) and propose updates instead of duplicates. Discover fields with `get_section_form`. At the final approval (section 6), create or update the items over MCP. Approvals and reviews are comments on the item; a superseded item is set to "Discarded", never deleted.
