@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.24"
+version: "1.25"
 status: "draft"
 modules:
   - "Policies"
@@ -41,7 +41,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.24
+Skill version: 1.25
 
 ## Purpose and boundaries
 
@@ -157,7 +157,7 @@ Preserve the policy's structure. Cover Purpose, Scope and Responsibilities in th
 
 Format: keep the template's layout. Every statement is a numbered list item with its number in bold ("1.1") inside its section, one practice per item. A new fact becomes its own numbered item in the matching section, never extra sentences in another item. Renumber after removals and additions so numbers have no gaps; update Standards' Purpose lines that cite renumbered statements. Keep Roles and Responsibilities as a table, with each role's statement numbers. Before the final summary, check that the statements section has no unnumbered paragraphs.
 
-Draft and confirm per process: when several statements describe one process (for example leadership commitment, policy lifecycle, objectives, change planning, management review, external communication), write the whole cluster from the template text, the roles, record locations and known facts, show it as numbered lines and ask one question: "Is this how it works?" "Yes, like this" / "Change something" / "Parts are not done". Ask follow-ups only for the lines the user changes. A drill-down into inputs the user already confirmed as a group ("all those things") is not asked.
+Draft and confirm per process: when several statements describe one process (for example leadership commitment, policy lifecycle, objectives, change planning, management review, external communication), write the whole cluster from the template text, the roles, record locations and known facts, show it as numbered lines, ending any line whose frequency, actor or record location comes only from the template (not from an answer or fact) with "(template default)", and ask one question: "Is this how it works?" "Yes, like this" / "Change something" / "Parts are not done". Ask follow-ups only for the lines the user changes. A drill-down into inputs the user already confirmed as a group ("all those things") is not asked.
 
 Every kept statement is reviewed: through reuse, a cluster draft or its own question. "(Not Reviewed)" is allowed only when the user stops early; otherwise ask the remaining statements as one more cluster draft before the summary.
 
@@ -244,7 +244,7 @@ Discover contact fields with `get_section_form` for each record (policies and St
 - Check `policy_state` from `get_section_form` for each policy and Standard and say what saving does (a draft that stays unpublished until approved in eramba, or, with change control off, an immediate live change). Never promise a draft the state does not allow.
 - Show in one summary: the complete revised policy and its Description; each revised Standard with its parameter values; the module items to create or update, field by field; each control's revised description; groups to create; corrections to related records; the group per contact field; exact edits to editable audit and maintenance text; and the gap record with counts by type. Keep unreviewed nonempty sections unchanged with `(Not Reviewed)` after the heading.
 - In each Standard, keep the Parameters table with one column for the organization's value; drop the Default and Source columns.
-- Obtain one approval. Create approved groups first; if one fails, do not save records that use it and ask which existing group to use. Save through the Eramba MCP tools only: inspect the form with `get_section_form`, use only exposed fields, preserve omitted values. For published policies and Standards use the supported draft or revision workflow; do not publish or request approval unless asked. Then create or update the module items, one question per module: a multi-select listing every proposed item with its key fields, all selected by default ("Create these Third Parties? Untick any to skip"). Each item is consented individually; record an unticked item as GAP. The approval of the consolidated summary does not replace these questions.
+- Obtain one approval. Create approved groups first; if one fails, do not save records that use it and ask which existing group to use. Save through the Eramba MCP tools only: inspect the form with `get_section_form`, use only exposed fields, preserve omitted values. For published policies and Standards use the supported draft or revision workflow; do not publish or request approval unless asked. Where change control is off, the update replaces the whole document content (the batch tool too); never append, and never tell the user that content can only be appended. Then create or update the module items, one question per module: a multi-select listing every proposed item with its key fields, all selected by default ("Create these Third Parties? Untick any to skip"). Each item is consented individually; record an unticked item as GAP. The approval of the consolidated summary does not replace these questions.
 - If the saves exceed one approval request (20 operations), split them into consecutive requests yourself and submit them one after another under the user's single approval; never stop between them or ask again.
 - Read back every saved record and item. Call an edit saved only when read-back confirms it; otherwise mark it unverified everywhere it is mentioned.
 - Save the gap record with `create_section_comment` on the policy and on each reviewed procedure, Standard and control, and each related record corrected. For a Standard kept in a module, list the items created or updated (module and name). Read back each comment and report only confirmed outcomes.
