@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.6"
+version: "1.7"
 status: "draft"
 modules:
   - "System Settings"
@@ -33,7 +33,7 @@ Use when an organization new to ISO 27001 wants to prepare the basics before wor
 ```markdown
 # Prepare the Basics for ISO 27001
 
-Skill version: 1.6
+Skill version: 1.7
 
 ## Purpose and boundaries
 
@@ -150,11 +150,15 @@ Questions:
 5) Suppliers and services the company does not control: `record_list` with Name, What it is used for, Department that manages it. Examples: "Azure hosts our app; Google Workspace for email; Zendesk for support; an outsourced payroll provider".
 
 Items:
-- Program Scope: one item. Name "ISMS Scope"; Version "1.0" (increase by 0.1 when an earlier run's item is updated); Status Draft (top management approves it; see "Draft until approved"); GRC Contact = GRC team. Description, in plain sentences: what is covered (services, companies, departments, locations), what is excluded and why, the systems and suppliers it depends on, and the internal interested parties from step 3 (added there).
+- Program Scope: one item. Name "ISMS Scope"; Version "1.0" (increase by 0.1 when an earlier run's item is updated); Status Draft (top management approves it; see "Draft until approved"); GRC Contact = GRC team. Description in two parts:
+  1) "Scope statement (certificate):" the wording that will appear on the certificate, one or two sentences, at most 50 words: the activities or services covered, the legal entity, and where they are delivered from; exclusions only if they change what a customer would assume. Example: "The information security management system of Example Corp Ltd supporting the development, sale and support of its cloud invoicing software, delivered by staff working remotely in Spain and Slovakia." Never list systems, suppliers or departments here.
+  2) "Scope details:" in plain sentences: what is covered (services, companies, departments, locations), what is excluded and why, the systems and suppliers it depends on, and the internal interested parties from step 3 (added there).
 - Assets: one per row of question 4. Type = closest Asset Type option (Data Asset, Hardware, Software, IT Service, Network, Facilities, People, Financial); Related Business Units = the department's unit; GRC Contact = GRC team; Asset Reviewer Contact = the department's group; Description = what it is and what it holds.
 - Third Parties: one per row of question 5, Type Suppliers; GRC Contact = GRC team; Third Party Contact = the managing department's group; Business Units = units that use it; Description = what it is used for and which systems or data it touches.
 
-Completeness (5 parts): what is covered; exclusions stated or "whole company"; locations; at least one Asset; at least one supplier Third Party.
+Show the scope statement on its own at the step's confirmation and explain in one sentence that this short version is what the certificate shows, and the details are what the consultant and auditor use; the user can change the wording before saving.
+
+Completeness (5 parts): what is covered (scope statement confirmed); exclusions stated or "whole company"; locations; at least one Asset; at least one supplier Third Party.
 
 ## 3. Interested parties and their requirements
 
@@ -249,11 +253,11 @@ Scores:
 Report format (plain text):
 
 ISO 27001 readiness report (basics)
-Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.6 (<mode>).
+Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.7 (<mode>).
 Overall: <N>% – <rating>.
 
 1) Organization structure: <N>% – <one line: units created, open points>
-2) Scope, systems and suppliers: <N>% – <covered, excluded; N assets, N suppliers>
+2) Scope, systems and suppliers: <N>% – "<scope statement>"; <covered, excluded; N assets, N suppliers>
 3) Interested parties and requirements: <N>% – <N parties, N requirements, laws>
 4) Issues: <N>% – <N internal, N external>
 5) Goals: <N>% – <N goals; missing measures or dates>
@@ -272,7 +276,7 @@ Offline mode: the report is not saved anywhere by you. After "Open points for th
 eramba import data (offline mode only), one table per module, only items the user confirmed, columns exactly as below (eramba field labels; contacts as department names):
 
 1) Business Units: Name | Description | Business Unit Contact
-2) Program Scope: Name | Version | Status (Draft) | GRC Contact | Description
+2) Program Scope: Name | Version | Status (Draft) | GRC Contact | Scope statement (certificate) | Scope details
 3) Assets: Name | Type | Related Business Units | Asset Reviewer Contact | Description
 4) Third Parties: Name | Type (Customers, Suppliers, Regulators) | Third Party Contact | Business Units | Potential Liabilities | Description
 5) Liabilities: Name | Liability Contact | Description
