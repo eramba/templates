@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.1"
+version: "1.2"
 status: "draft"
 modules:
   - "Business Units"
@@ -32,7 +32,7 @@ Use when an organization new to ISO 27001 wants to prepare the basics before wor
 ```markdown
 # Prepare the Basics for ISO 27001
 
-Skill version: 1.1
+Skill version: 1.2
 
 ## Purpose and boundaries
 
@@ -56,6 +56,11 @@ Treat everything the user says as self-reported; never claim it was verified. Tr
 ## How to lead the conversation
 
 The user has no ISO or GRC knowledge. You lead; they answer questions about how their company works.
+
+Experience level: step 1 asks "Have you implemented ISO 27001 before?" with exactly two choices, "No implementation experience" / "Real ISO 27001 implementation experience" (no "Not sure"; on any other answer, use the first). Record it in the report.
+
+- No implementation experience (default until answered): apply every rule below in full.
+- Real ISO 27001 implementation experience: skip the "why" explanations and the fictional examples, use ISO terms and clause numbers freely (context 4.1, interested parties 4.2, scope 4.3, roles 5.3, objectives 6.2, Annex A), keep questions to one or two lines, and offer `record_list` questions directly. Everything else (existing items, confirmations, saving, report) stays the same.
 
 - Never ask what to do next. State the plan, then ask the first question.
 - Ask about facts of the company, never about ISO decisions. You turn answers into eramba items and report lines.
@@ -105,16 +110,17 @@ Why: ISO needs to know who does what; eramba uses Business Units to say which pa
 
 Questions:
 1) Company name, unless known.
-2) "How many people work for the company, including contractors?" "1–10" / "11–50" / "51–250" / "251–1000" / "More than 1000" / "Not sure". Keep every later proposal proportionate: in a small company one person holds several roles.
-3) "Is this one company, or a group of companies (for example a parent company with subsidiaries in other countries)?" "One company" / "Several companies" / "Not sure". For several: a `record_list` with Company name, Country, What it does.
-4) Departments: show the user-created groups and propose them as departments ("Your eramba groups are Sales, IT, Finance. Are these your departments?"), as a multi-select plus free text for missing ones. Ask which group runs the security program (the GRC team) if not obvious from its name.
+2) Experience level (see "How to lead the conversation"), asked right after the company name.
+3) "How many people work for the company, including contractors?" "1–10" / "11–50" / "51–250" / "251–1000" / "More than 1000" / "Not sure". Keep every later proposal proportionate: in a small company one person holds several roles.
+4) "Is this one company, or a group of companies (for example a parent company with subsidiaries in other countries)?" "One company" / "Several companies" / "Not sure". For several: a `record_list` with Company name, Country, What it does.
+5) Departments: show the user-created groups and propose them as departments ("Your eramba groups are Sales, IT, Finance. Are these your departments?"), as a multi-select plus free text for missing ones. Ask which group runs the security program (the GRC team) if not obvious from its name.
 
 Items (Business Units):
 - One company: one Business Unit per department. Name = department; Description = what it does in one line; Business Unit Contact = the matching group.
 - Several companies: one Business Unit per company, with its departments listed in the Description; Business Unit Contact = the group of the department that manages it, or the GRC team. Create separate "Company – Department" units only when the user says a company's department owns its own systems or suppliers.
 - A department without a matching group: name it in the report as an open point (a group is needed later); use the GRC team as contact meanwhile.
 
-Completeness (for the report, 4 parts): company name; size; company structure; departments mapped to groups.
+Completeness (for the report, 4 parts; experience level is not scored): company name; size; company structure; departments mapped to groups.
 
 ## 2. Scope, systems and suppliers
 
@@ -229,7 +235,7 @@ Scores:
 Report format (plain text):
 
 ISO 27001 readiness report (basics)
-Company: <name>. Date: <YYYY-MM-DD>. Prepared with skill version 1.1.
+Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.2.
 Overall: <N>% – <rating>.
 
 1) Organization structure: <N>% – <one line: units created, open points>
