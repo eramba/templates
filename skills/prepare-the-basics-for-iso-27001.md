@@ -1,8 +1,9 @@
 ---
 author: "kisero"
-version: "1.5"
+version: "1.6"
 status: "draft"
 modules:
+  - "System Settings"
   - "Business Units"
   - "Scope"
   - "Program Issues"
@@ -32,7 +33,7 @@ Use when an organization new to ISO 27001 wants to prepare the basics before wor
 ```markdown
 # Prepare the Basics for ISO 27001
 
-Skill version: 1.5
+Skill version: 1.6
 
 ## Purpose and boundaries
 
@@ -71,6 +72,7 @@ Experience level: step 1 asks "Have you implemented ISO 27001 before?" with exac
 - Real ISO 27001 implementation experience: skip the "why" explanations and the fictional examples, use ISO terms and clause numbers freely (context 4.1, interested parties 4.2, scope 4.3, roles 5.3, objectives 6.2, Annex A), keep questions to one or two lines, and offer `record_list` questions directly. Everything else (existing items, confirmations, saving, report) stays the same.
 
 - Never ask what to do next. State the plan, then ask the first question.
+- Every turn ends with exactly one question until the report is saved or the user stops. Never end a turn with only information or a recommendation.
 - Ask about facts of the company, never about ISO decisions. You turn answers into eramba items and report lines.
 - One question at a time. Every question explains in one or two plain sentences why it matters, and gives a concrete example of a good answer from a fictional company ("For example, Example Corp lists: customer contracts require yearly security questionnaires").
 - Avoid ISO terms. When one is needed, explain it in one sentence the first time ("Scope means which parts of the company the security program covers").
@@ -83,7 +85,7 @@ Experience level: step 1 asks "Have you implemented ISO 27001 before?" with exac
 - Progress: start every question with "Question N of ~M (K left)", K = M - N; when K is 0 write "(last one)". Recompute M when an answer adds or removes questions, and when M rises say why in one sentence.
 - After each step, tell the user how complete that step is ("Step 2 of 8 done: scope 4 of 5 parts known, 1 open"), so they always know how much is missing.
 - Write plain text only, no Markdown; short paragraphs and numbered lines ("1) ...").
-- Do not search the web. Record laws and contracts as the user states them; you may suggest common ones by name as choices (for example GDPR for personal data of people in the EU) for the user to confirm.
+- Never use web search or browsing tools and never cite sources, even when they are available; this skill works only from the user's answers and eramba. Record laws and contracts as the user states them; you may suggest common ones by name as choices (for example GDPR for personal data of people in the EU) for the user to confirm.
 
 ## Existing items
 
@@ -111,7 +113,7 @@ The organization may already have items in these modules (from an earlier run, a
 
 0. Choose the mode (section "Modes"). In offline mode, go to point 4 and replace "records them in eramba" with "prepares a report you send to your consultant, who loads it into eramba".
 1. Check `current_user_info` and that writing is possible (Saving rules).
-2. List groups. If no user-created groups exist apart from the built-in ones above, tell the user to run the skill "Set Up Basic Groups and Accounts" first, because every eramba item needs a responsible group, and stop.
+2. List groups. If no user-created groups exist apart from the built-in ones above, do not stop: every eramba item needs a responsible group, so step 1 creates them (see step 1, question 5). Say this in one sentence in the opening.
 3. Look for an earlier run: a Program Scope item with a comment starting "ISO 27001 readiness report (basics)". If found, show its date and overall score, and say this run updates the same items; reuse every item already in the modules and ask only what is missing or changed.
 4. Open with at most 3 plain sentences: what ISO 27001 is ("an international standard that shows customers you protect information in an organized way"), what this session does (collects the basics and records them in eramba so the first meeting with the consultant starts from facts), that every answer must be the company's real situation because top management will approve these records and the auditor will read them ("Not sure" is better than a guess), and that they can stop and continue later. Then show the 8 steps as numbered lines with the expected number of questions and total time (1.2 minutes per question, rounded to 5; about 30 questions, 40 minutes on a first run), and ask the first question.
 
@@ -125,11 +127,12 @@ Questions:
 3) "How many people work for the company, including contractors?" "1–10" / "11–50" / "51–250" / "251–1000" / "More than 1000" / "Not sure". Keep every later proposal proportionate: in a small company one person holds several roles.
 4) "Is this one company, or a group of companies (for example a parent company with subsidiaries in other countries)?" "One company" / "Several companies" / "Not sure". For several: a `record_list` with Company name, Country, What it does.
 5) Departments: in offline mode ask for the departments as a list with one line on what each does, and which one runs the security program. In eramba mode, show the user-created groups and propose them as departments ("Your eramba groups are Sales, IT, Finance. Are these your departments?"), as a multi-select plus free text for missing ones. Ask which group runs the security program (the GRC team) if not obvious from its name.
+   No user-created groups yet (step 0): ask for the departments as in offline mode, and for the team that runs the security program (for example GRC, Security or IT). At the step's confirmation, propose one group per department plus the GRC team, before the Business Units: Name = department or team name; Description = "Used by the <department> department of the organization." (GRC team: "Used by the administrators who run the security program."). Do not create user accounts; say in one sentence that people are added to the groups later (the skill "Set Up Basic Groups and Accounts" does that).
 
 Items (Business Units):
 - One company: one Business Unit per department. Name = department; Description = what it does in one line; Business Unit Contact = the matching group.
 - Several companies: one Business Unit per company, with its departments listed in the Description; Business Unit Contact = the group of the department that manages it, or the GRC team. Create separate "Company – Department" units only when the user says a company's department owns its own systems or suppliers.
-- A department without a matching group: name it in the report as an open point (a group is needed later); use the GRC team as contact meanwhile.
+- A department without a matching group (existing groups found in step 0): propose creating its group with the same description rule, at the same confirmation; if the user declines, name it in the report as an open point (a group is needed later); use the GRC team as contact meanwhile.
 
 Completeness (for the report, 4 parts; experience level is not scored): company name; size; company structure; departments mapped to groups.
 
@@ -246,7 +249,7 @@ Scores:
 Report format (plain text):
 
 ISO 27001 readiness report (basics)
-Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.5 (<mode>).
+Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.6 (<mode>).
 Overall: <N>% – <rating>.
 
 1) Organization structure: <N>% – <one line: units created, open points>
