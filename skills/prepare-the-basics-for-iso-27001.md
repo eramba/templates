@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.4"
+version: "1.5"
 status: "draft"
 modules:
   - "Business Units"
@@ -32,7 +32,7 @@ Use when an organization new to ISO 27001 wants to prepare the basics before wor
 ```markdown
 # Prepare the Basics for ISO 27001
 
-Skill version: 1.4
+Skill version: 1.5
 
 ## Purpose and boundaries
 
@@ -95,7 +95,7 @@ The organization may already have items in these modules (from an earlier run, a
 - Use the kept items' content as answers: ask only for what the step still needs and they do not contain (for example a Goal without a measure or target date, a Third Party without its requirement).
 - Match new answers to kept items by meaning, not exact name ("Microsoft Azure" = "Azure hosting"). If unsure whether an answer is a new item or an existing one, ask.
 - A kept item that needs changes is updated (only the fields that change, shown as before → after at the confirmation); a kept item that is already complete is left untouched.
-- Program Scope: if several are Current, show them and ask which one is the scope; the others are proposed as Discarded. If one is Draft only, update it and set it to Current at the confirmation.
+- Program Scope: if several are Current, show them and ask which one is the scope; the others are proposed as Discarded. If only a Draft exists, update it and keep it Draft.
 - Count kept items in the step's completeness like created ones. In the report, list per module: kept unchanged, updated, created, discarded.
 
 ## Saving rules
@@ -103,6 +103,7 @@ The organization may already have items in these modules (from an earlier run, a
 - At the end of each step, show every item you will create or update, with its fields in plain words, and ask one multi-select question: each item is a choice, all selected by default, plus "None of these". Create or update only the selected items, then continue with the next step. Nothing is saved without this confirmation.
 - Discover fields with `get_section_form` for every section before proposing items; check `mcp_capabilities` and `mcp_write_enabled` with `get_section_config`. If writing is not possible, keep collecting, and at the end list everything that could not be saved in the report.
 - When two or more items of one section are confirmed, use `prepare_section_item_batch` and `submit_section_item_batch` when available; otherwise create them one by one. Verify every item exists after saving; report only items eramba confirms.
+- Draft until approved: Program Scope, Program Issues and Goals are created as Draft, and an existing Current item whose content changes is set back to Draft, because top management must approve them. Items kept unchanged keep their status. Never set them to Current; top management or the GRC team does that in eramba after approval (for Program Scope, setting the new one Current and the old one Discarded). Modules without a Draft status (Business Units, Assets, Third Parties, Liabilities, Team Roles) are saved normally.
 - Never delete. An item the user says is no longer valid is set to Discarded (or Inactive for Team Roles) after the same confirmation.
 - Contact fields: "GRC Contact" is always the group that runs the security program (step 1, question about the GRC team). Other contact fields (owner, reviewer, issue, role, third party, liability contact) take the group of the department responsible, as mapped in step 1. Never use system or permission-only groups (names containing "System", Admin, All but Settings, Comments and Attachments, No Allowed Permissions, Notification Feedback, Third Party Feedback).
 
@@ -146,7 +147,7 @@ Questions:
 5) Suppliers and services the company does not control: `record_list` with Name, What it is used for, Department that manages it. Examples: "Azure hosts our app; Google Workspace for email; Zendesk for support; an outsourced payroll provider".
 
 Items:
-- Program Scope: one item. Name "ISMS Scope"; Version "1.0" (increase by 0.1 when an earlier run's item is updated); Status Current (only one Current item may exist: set an older Current one to Discarded after confirmation); GRC Contact = GRC team. Description, in plain sentences: what is covered (services, companies, departments, locations), what is excluded and why, the systems and suppliers it depends on, and the internal interested parties from step 3 (added there).
+- Program Scope: one item. Name "ISMS Scope"; Version "1.0" (increase by 0.1 when an earlier run's item is updated); Status Draft (top management approves it; see "Draft until approved"); GRC Contact = GRC team. Description, in plain sentences: what is covered (services, companies, departments, locations), what is excluded and why, the systems and suppliers it depends on, and the internal interested parties from step 3 (added there).
 - Assets: one per row of question 4. Type = closest Asset Type option (Data Asset, Hardware, Software, IT Service, Network, Facilities, People, Financial); Related Business Units = the department's unit; GRC Contact = GRC team; Asset Reviewer Contact = the department's group; Description = what it is and what it holds.
 - Third Parties: one per row of question 5, Type Suppliers; GRC Contact = GRC team; Third Party Contact = the managing department's group; Business Units = units that use it; Description = what it is used for and which systems or data it touches.
 
@@ -178,7 +179,7 @@ Questions:
 2) External issues: the same, with external examples.
 3) Only if fewer than 2 were chosen in total: one open question about what keeps management awake at night about information or IT.
 
-Items (Program Issues): one per issue. Issue Source = Internal or External; Types = closest options (reload the form after choosing the source); Status Current; Description = one or two sentences on why it matters; GRC Contact = GRC team; Issue Contact = the department most concerned.
+Items (Program Issues): one per issue. Issue Source = Internal or External; Types = closest options (reload the form after choosing the source); Status Draft; Description = one or two sentences on why it matters; GRC Contact = GRC team; Issue Contact = the department most concerned.
 
 Completeness (2 parts): at least one internal issue; at least one external issue.
 
@@ -190,7 +191,7 @@ Questions:
 1) Propose 3 to 5 goals drawn from the issues and requirements already given (each linked to what it answers), as a multi-select, plus free text and "Not sure".
 2) For the chosen goals, one `record_list` to complete: Goal, How it is measured, Target date, Department responsible. Pre-fill what you can.
 
-Items (Goals): one per goal. Name = goal; Description = measure and target date; Status Current; GRC Contact = GRC team; Goal Owner Contact = responsible department's group; Audit Dates = "No audits required" (the consultant sets measurement later); Program Issues = issues it addresses.
+Items (Goals): one per goal. Name = goal; Description = measure and target date; Status Draft; GRC Contact = GRC team; Goal Owner Contact = responsible department's group; Audit Dates = "No audits required" (the consultant sets measurement later); Program Issues = issues it addresses.
 
 Completeness (3 parts): at least one goal; every goal has a measure; every goal has a target date.
 
@@ -245,7 +246,7 @@ Scores:
 Report format (plain text):
 
 ISO 27001 readiness report (basics)
-Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.4 (<mode>).
+Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.5 (<mode>).
 Overall: <N>% – <rating>.
 
 1) Organization structure: <N>% – <one line: units created, open points>
@@ -256,7 +257,7 @@ Overall: <N>% – <rating>.
 6) Roles: <N>% – <top management, program owner, N roles>
 7) Basic security practices: <N>% – then one line per area: "<area>: Yes/Partly/No/Not applicable/Not sure – <technology and who>"
 
-Approval: these records describe the organization's ISMS and must be approved by top management (<group or role from step 6>) before they are final.
+Approval: these records describe the organization's ISMS and must be approved by top management (<group or role from step 6>) before they are final. Awaiting approval (Draft): <Program Scope, N Program Issues, N Goals>. After approval, set them to Current in eramba (Program Scope: set the previous Current scope to Discarded).
 
 Open points for the meeting: numbered list of every "Not sure", missing part, and who in the company would know.
 Items in eramba per module: kept unchanged, updated, created, discarded.
@@ -268,7 +269,7 @@ Offline mode: the report is not saved anywhere by you. After "Open points for th
 eramba import data (offline mode only), one table per module, only items the user confirmed, columns exactly as below (eramba field labels; contacts as department names):
 
 1) Business Units: Name | Description | Business Unit Contact
-2) Program Scope: Name | Version | Status | GRC Contact | Description
+2) Program Scope: Name | Version | Status (Draft) | GRC Contact | Description
 3) Assets: Name | Type | Related Business Units | Asset Reviewer Contact | Description
 4) Third Parties: Name | Type (Customers, Suppliers, Regulators) | Third Party Contact | Business Units | Potential Liabilities | Description
 5) Liabilities: Name | Liability Contact | Description
