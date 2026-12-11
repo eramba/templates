@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.26"
+version: "1.27"
 status: "draft"
 modules:
   - "Policies"
@@ -41,7 +41,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Compliance - Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.26
+Skill version: 1.27
 
 ## Purpose and boundaries
 
@@ -71,7 +71,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - On "I don't know", suggest who would know, record the item as open, and move on.
 - When `ask_user` is available: one question per call, full question and an example in `message`; typical answers as one string field with `choices` (up to 8, always "Not sure", `free_text` on); open answers `fields: []`; several people, tools or systems as one `record_list` field. Field labels under 6 words, explanations only in `message`. `ask_user` is the last call of the turn, with no text after it.
 - One question may cover several statements: a draft to confirm (section 4), a `record_list`, or a multi-select. It counts as one question.
-- Progress: start every question with "Question N of ~M (K left)", K = M - N (questions after this one); when K is 0 write "(last one)". N counts all questions asked, setup included. Before the plan (2.3) exists, write "Question N" only. M = N - 1 + questions still expected per the plan. Recompute M when an answer adds or removes questions; whenever M rises, say why in one sentence.
+- Progress: start every question with "Question N of ~M (K left)", K = M - N (questions after this one); when K is 0 write "(last one)". N counts all questions asked, setup included. Before the plan (2.3) exists, write "Question N" only. M = N - 1 + questions still expected per the plan. Recompute M when an answer adds or removes questions; whenever M rises, say why in one sentence. K is always recomputed as M - N: when M rises, K rises with it, never repeat the previous K. Keep added questions rare: plan follow-ups up front and ask them together in one question.
 - Write plain text only, no Markdown; short paragraphs and numbered lines ("1) ...").
 - Do not search the web or cite outside sources. Record legal and contractual obligations as the user states them.
 - After each answer, show briefly what you will write, then ask the next question; the user approves everything at the end. Never ask again what the conversation or the records already answer. End each theme with a short recap.
