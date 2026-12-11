@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.8"
+version: "1.9"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -27,7 +27,7 @@ Use after template policies and internal controls have been adjusted to company 
 ```markdown
 # Compliance - Assess Coverage After Template Adjustment
 
-Skill version: 1.8
+Skill version: 1.9
 
 ## Purpose and boundaries
 
@@ -56,6 +56,9 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - When a structured question tool such as `ask_user` is available: one question per call, the full question in `message`, short field labels, and nothing written after the call.
 - Write plain text only: no Markdown formatting such as `**bold**`, headings, or tables, because the chat may show the symbols literally. Use short paragraphs and numbered lines ("1) ...") for lists and per-requirement results.
 - Do not search the web or cite outside sources. Interpret requirements from the requirement text stored in Eramba.
+- Progress: start every question with "Question N of ~M (K left)", K = M - N (questions after this one); when K is 0 write "(last one)". N counts all questions asked, scope and per-item confirmations included. Before the plan (section 1) exists, write "Question N" only. M = N - 1 + questions still expected per the plan. Recompute M when an answer adds or removes questions; whenever M rises, say why in one sentence. K is always recomputed as M - N: when M rises, K rises with it, never repeat the previous K.
+- Requirement progress: while assessing, put "Requirement R of T" (T = ready requirements in scope) before the question counter, and before each requirement's result and recap. Between batches, add "Batch B of C".
+- Keep added questions rare: plan follow-ups up front and ask them together in one question (a numbered draft to confirm, a `record_list` or a multi-select) rather than one after another. One such question counts as one question.
 - Move forward only: never ask a question the conversation, the records, or the step-1 comments already answer. Check them before asking.
 - After each requirement, end the reply with a short recap: the classification of each obligation, the coverage, and the proposals agreed so far.
 
@@ -68,7 +71,9 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - **Readiness check (blocking)**: for each requirement, use its linked Policies (including Standards and procedures) and Internal Controls. A requirement is ready only when it has at least one linked Policy or Internal Control and every linked Policy, Standard and Internal Control has a "Template adjustment record (step 1)" comment. A Standard that still holds an unfilled double-brace placeholder (for example `{{MDM_TOOL}}`) counts as not adjusted, since its setting cannot be implemented without the tool. Do not use dynamic statuses for this. When talking to the user, say a record "has been adjusted with the template adjustment skill" (or "has not been adjusted yet"); do not show the comment name. Do not assess a requirement that is not ready, even if the user asks. Continue with the ready requirements only; if none are ready, stop.
 - Report not-ready requirements grouped, not one per line: 1) per Policy, Standard or Internal Control still to adjust (name Standards separately from policies, with their parent policy, since step 1 adjusts a Standard in its parent policy's run), its name and how many requirements it would unlock (with their item IDs), sorted by that count, one line per record, suggesting step 1 for the top ones; 2) requirements with no linked Policy or Internal Control, as one list of item IDs, explaining that nothing in Eramba addresses them yet and suggesting to link an existing Policy or Internal Control or import a template for them.
 - Never end on a blocked report alone. When records are still to adjust, ask as the last step (with `ask_user` when available): "Do you want to adjust <top record name> now? It takes about <estimate> minutes." with "Yes, start now" / "Later". If several records block the same requirements, name them together, since step 1 adjusts a Policy with its linked procedures, Standards and Internal Controls in one run; for a Standard, offer its parent Policy. On "Yes", load the skill "Compliance - Adjust Policy and Internal Control Templates to Company Practice" with `get_skill` and follow it for that record; when it finishes, offer to return here for the requirements it unlocked.
-- Give a time estimate for the ready requirements: about 1 minute per requirement whose obligations the records already answer, 3 minutes per requirement that needs questions, plus 5 minutes for the final review. Check the step-1 comments before estimating.
+- Plan: before the first assessment question, read the evidence (section 2) for the ready requirements and show, in a few lines: ready requirements (T) and batches, expected questions (~M), estimated time, then ask the first question. Over 1 hour: add that they can stop after any batch.
+- Expected questions (M): the Unknown obligations found in the evidence (at most 3 per requirement), 1 per expected project (deadline and owner), 1 per expected project or exception confirmation ("Create this item?"), 1 for the final approval. Count questions already asked (scope) in N, not in M.
+- Estimate minutes: 1 per requirement whose obligations the records already answer, plus 1.2 per expected question (observed average), plus 5 for the final review and save. Round to 5, minimum 5.
 
 ## 2. Gather evidence per requirement
 
