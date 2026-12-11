@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.7"
+version: "1.8"
 modules:
   - "Policies"
   - "Internal Controls"
@@ -13,7 +13,7 @@ use_cases:
 # Title
 
 ```text
-Assess Compliance Coverage After Template Adjustment
+Compliance - Assess Coverage After Template Adjustment
 ```
 
 ## Description
@@ -25,17 +25,17 @@ Use after template policies and internal controls have been adjusted to company 
 ## Skill
 
 ```markdown
-# Assess Compliance Coverage After Template Adjustment
+# Compliance - Assess Coverage After Template Adjustment
 
-Skill version: 1.7
+Skill version: 1.8
 
 ## Purpose and boundaries
 
 This is step 2 of 3 in the template-based compliance workflow:
 
-1. Adjust templates to company practice (skill "Adjust Policy and Internal Control Templates to Company Practice").
+1. Adjust templates to company practice (skill "Compliance - Adjust Policy and Internal Control Templates to Company Practice").
 2. **Assess compliance coverage** (this skill).
-3. Design internal control tests (skill "Design Internal Control Tests").
+3. Design internal control tests (skill "Compliance - Design Internal Control Tests").
 
 The unit of work here is the **compliance requirement** (a Compliance Analysis item), not the policy, because one requirement is usually met by several policies and controls together. For each requirement, decide from the adjusted Policies, Standards and Internal Controls whether it is met, set its Strategy and Efficacy, and propose Projects for real work still to do and Compliance Exceptions for what does not apply or is accepted. When the user clarifies an existing practice during the assessment, update the Policy, Standard and Internal Control text so the records stay the single source of truth.
 
@@ -67,7 +67,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - Run the readiness check on the whole scope before assessing anything; never stop after a first page or batch. For a large scope, start from the adjusted side: find the Policies and Internal Controls that have a step-1 comment, then list the in-scope requirements linked to them and check their other linked records. Every other requirement in scope is not ready. Batches of up to 10 apply only to the assessment of ready requirements; show progress between batches.
 - **Readiness check (blocking)**: for each requirement, use its linked Policies (including Standards and procedures) and Internal Controls. A requirement is ready only when it has at least one linked Policy or Internal Control and every linked Policy, Standard and Internal Control has a "Template adjustment record (step 1)" comment. A Standard that still holds an unfilled double-brace placeholder (for example `{{MDM_TOOL}}`) counts as not adjusted, since its setting cannot be implemented without the tool. Do not use dynamic statuses for this. When talking to the user, say a record "has been adjusted with the template adjustment skill" (or "has not been adjusted yet"); do not show the comment name. Do not assess a requirement that is not ready, even if the user asks. Continue with the ready requirements only; if none are ready, stop.
 - Report not-ready requirements grouped, not one per line: 1) per Policy, Standard or Internal Control still to adjust (name Standards separately from policies, with their parent policy, since step 1 adjusts a Standard in its parent policy's run), its name and how many requirements it would unlock (with their item IDs), sorted by that count, one line per record, suggesting step 1 for the top ones; 2) requirements with no linked Policy or Internal Control, as one list of item IDs, explaining that nothing in Eramba addresses them yet and suggesting to link an existing Policy or Internal Control or import a template for them.
-- Never end on a blocked report alone. When records are still to adjust, ask as the last step (with `ask_user` when available): "Do you want to adjust <top record name> now? It takes about <estimate> minutes." with "Yes, start now" / "Later". If several records block the same requirements, name them together, since step 1 adjusts a Policy with its linked procedures, Standards and Internal Controls in one run; for a Standard, offer its parent Policy. On "Yes", load the skill "Adjust Policy and Internal Control Templates to Company Practice" with `get_skill` and follow it for that record; when it finishes, offer to return here for the requirements it unlocked.
+- Never end on a blocked report alone. When records are still to adjust, ask as the last step (with `ask_user` when available): "Do you want to adjust <top record name> now? It takes about <estimate> minutes." with "Yes, start now" / "Later". If several records block the same requirements, name them together, since step 1 adjusts a Policy with its linked procedures, Standards and Internal Controls in one run; for a Standard, offer its parent Policy. On "Yes", load the skill "Compliance - Adjust Policy and Internal Control Templates to Company Practice" with `get_skill` and follow it for that record; when it finishes, offer to return here for the requirements it unlocked.
 - Give a time estimate for the ready requirements: about 1 minute per requirement whose obligations the records already answer, 3 minutes per requirement that needs questions, plus 5 minutes for the final review. Check the step-1 comments before estimating.
 
 ## 2. Gather evidence per requirement

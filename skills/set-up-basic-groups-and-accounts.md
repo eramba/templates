@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.8"
+version: "1.9"
 status: "production"
 modules:
   - "System Settings"
@@ -22,7 +22,7 @@ tests:
 # Title
 
 ```text
-Set Up Basic Groups and Accounts
+Setup - Set Up Basic Groups and Accounts
 ```
 
 ## Description
@@ -34,9 +34,9 @@ Use when setting up the initial GRC team and department groups and administrator
 ## Skill
 
 ```markdown
-# Set Up Basic Groups and Accounts
+# Setup - Set Up Basic Groups and Accounts
 
-Skill version: 1.8
+Skill version: 1.9
 
 ## Mandatory sequence
 

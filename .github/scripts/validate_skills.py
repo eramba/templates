@@ -5,9 +5,9 @@ On pull requests, set PR_AUTHOR (GitHub login) and CHANGED_FILES
 (newline-separated paths) to require the PR author in `author` of each
 added or changed skill.
 
-Allowed use cases and modules are read from the README's
-"## Allowed use cases" and "## Allowed modules" lists, so the README
-is the single source of truth. Standard library only.
+Allowed use cases, modules and title prefixes are read from the README's
+"## Allowed use cases", "## Allowed modules" and "## Allowed title prefixes"
+lists, so the README is the single source of truth. Standard library only.
 """
 import datetime
 import os
@@ -25,6 +25,56 @@ def readme_list(text, heading):
     if not m:
         sys.exit(f"README.md: section '## {heading}' not found")
     return set(re.findall(r"^- `([^`]+)`\s*$", m.group(1), re.M))
+
+
+def readme_prefixes(text):
+    """Map each allowed title prefix to its use case (None for any use case)."""
+    m = re.search(r"^## Allowed title prefixes\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        sys.exit("README.md: section '## Allowed title prefixes' not found")
+    out = {}
+    for p, uc in re.findall(r"^- `([^`]+)` \((.+?)\)\s*$", m.group(1), re.M):
+        u = re.fullmatch(r"`([^`]+)`", uc)
+        out[p] = u.group(1) if u else None
+    return out
+
+
+def words(s):
+    """Lowercase words, camelCase split, trailing plural 's' dropped."""
+    s = re.sub(r"([a-z])([A-Z])", r"\1 \2", s)
+    return [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in re.findall(r"[a-z0-9]+", s.lower())]
+
+
+def check_title(title, fm, prefixes, modules):
+    m = re.fullmatch(r"([A-Za-z]+(?:-[A-Za-z]+)*) - (\S.*)", title)
+    if not m:
+        return ["Title must be 'Prefix - Name' (see README 'Skill titles')"], None
+    errs, name = [], m.group(2)
+    use_cases, mods = fm.get("use_cases") or [], fm.get("modules") or []
+    module_keys = {}
+    for mod in modules:
+        k = mod.replace(" ", "")
+        module_keys[k + "Module"] = mod
+        if k.endswith("s"):
+            module_keys[k[:-1] + "Module"] = mod
+    nw = " ".join(words(name))
+    for p in m.group(1).split("-"):
+        if p in prefixes:
+            uc = prefixes[p]
+            if uc and uc not in use_cases:
+                errs.append(f"Title prefix '{p}' needs use case '{uc}' in use_cases")
+            check = p
+        elif p in module_keys:
+            if module_keys[p] not in mods:
+                errs.append(f"Title prefix '{p}' needs module '{module_keys[p]}' in modules")
+            check = p[: -len("Module")]
+        else:
+            errs.append(f"Title prefix '{p}' is not an allowed title prefix or '<Module>Module' (see README)")
+            continue
+        pw = " ".join(words(check))
+        if re.search(rf"\b{re.escape(pw)}\b", nw):
+            errs.append(f"Title name repeats its prefix '{p}'; drop the repeated word")
+    return errs, name
 
 
 def parse_front_matter(text):
@@ -101,7 +151,7 @@ def check_tests(tests, current_version):
     return errs
 
 
-def check(path, use_cases, modules, pr_author=None):
+def check(path, use_cases, modules, prefixes, pr_author=None):
     errs = []
     text = path.read_text(encoding="utf-8")
     fm, err = parse_front_matter(text)
@@ -145,19 +195,26 @@ def check(path, use_cases, modules, pr_author=None):
     t = re.search(r"^# Title\n+```text\n(.+?)\n```", text, re.M)
     if not t:
         errs.append("'# Title' with a ```text block not found")
-    elif path.name != slug(t.group(1).strip()):
-        errs.append(f"filename must be '{slug(t.group(1).strip())}' to match the Title")
+    else:
+        title = t.group(1).strip()
+        terrs, name = check_title(title, fm, prefixes, modules)
+        errs += terrs
+        if name and path.name != slug(name):
+            errs.append(f"filename must be '{slug(name)}' to match the Title's name part")
     if not re.search(r"^## Description\n+```text\n.+?\n```", text, re.M | re.S):
         errs.append("'## Description' with a ```text block not found")
     body = re.search(r"^## Skill\n+(`{3,})markdown\n(.+)\n\1\s*$", text, re.M | re.S)
     if not body:
         errs.append("'## Skill' with a closed ```markdown block at end of file not found")
     else:
-        bv = re.match(r"# [^\n]+\n\nSkill version: (\S+)\n", body.group(2))
+        bv = re.match(r"# ([^\n]+)\n\nSkill version: (\S+)\n", body.group(2))
         if not bv:
             errs.append("'## Skill' block must start with '# <title>', a blank line, then 'Skill version: X.Y'")
-        elif bv.group(1) != fm.get("version"):
-            errs.append(f"'Skill version: {bv.group(1)}' in the skill body does not match front matter version '{fm.get('version')}'")
+        else:
+            if t and bv.group(1).strip() != t.group(1).strip():
+                errs.append(f"'## Skill' heading '# {bv.group(1).strip()}' must match the Title '{t.group(1).strip()}'")
+            if bv.group(2) != fm.get("version"):
+                errs.append(f"'Skill version: {bv.group(2)}' in the skill body does not match front matter version '{fm.get('version')}'")
     pos = [text.find(h) for h in ("\n# Title", "\n## Description", "\n## Skill")]
     if -1 not in pos and pos != sorted(pos):
         errs.append("sections must appear in order: Title, Description, Skill")
@@ -167,12 +224,13 @@ def check(path, use_cases, modules, pr_author=None):
 def main():
     rt = README.read_text(encoding="utf-8")
     use_cases, modules = readme_list(rt, "Allowed use cases"), readme_list(rt, "Allowed modules")
+    prefixes = readme_prefixes(rt)
     files = sorted(p for p in SKILLS.glob("*.md") if p.name != "README.md")
     pr_author = os.environ.get("PR_AUTHOR", "").strip() or None
     changed = {Path(c).name for c in os.environ.get("CHANGED_FILES", "").split() if c.startswith("skills/")}
     failed = 0
     for p in files:
-        errs = check(p, use_cases, modules, pr_author if p.name in changed else None)
+        errs = check(p, use_cases, modules, prefixes, pr_author if p.name in changed else None)
         if errs:
             failed += 1
             for e in errs:

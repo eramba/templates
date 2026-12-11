@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.3"
+version: "1.4"
 modules:
   - "Asset Management"
   - "Third Parties"
@@ -12,7 +12,7 @@ use_cases:
 # Title
 
 ```text
-External Threat-Informed Risk Scenario Generator
+Risk - External Threat-Informed Scenario Generator
 ```
 
 ## Description
@@ -24,9 +24,9 @@ Use when a user asks to assess a company’s external risk exposure from a domai
 ## Skill
 
 ````markdown
-# Eramba External Threat-Informed Risk Scenario Generator
+# Risk - External Threat-Informed Scenario Generator
 
-Skill version: 1.3
+Skill version: 1.4
 
 Turn a company domain into a defensible, evidence-linked risk-scenario register inside Eramba.
 

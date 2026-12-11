@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.0"
+version: "1.1"
 modules:
   - "Internal Controls"
 use_cases:
@@ -10,7 +10,7 @@ use_cases:
 # Title
 
 ```text
-Design Internal Control Tests
+Compliance - Design Internal Control Tests
 ```
 
 ## Description
@@ -22,9 +22,9 @@ Use after internal controls have been adjusted to company practice and complianc
 ## Skill
 
 ```markdown
-# Design Internal Control Tests
+# Compliance - Design Internal Control Tests
 
-Skill version: 1.0
+Skill version: 1.1
 
 ## Purpose and boundaries
 

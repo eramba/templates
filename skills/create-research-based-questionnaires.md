@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.2"
+version: "1.3"
 use_cases:
   - "Online Assessments"
 ---
@@ -8,7 +8,7 @@ use_cases:
 # Title
 
 ```text
-Create Research-Based Online Assessment Questionnaires
+OnlineAssessments - Create Research-Based Questionnaires
 ```
 
 ## Description
@@ -20,9 +20,9 @@ Use when a user needs an Eramba-importable online assessment questionnaire on a 
 ## Skill
 
 ```markdown
-# Create Research-Based Online Assessment Questionnaires
+# OnlineAssessments - Create Research-Based Questionnaires
 
-Skill version: 1.2
+Skill version: 1.3
 
 ## Purpose
 

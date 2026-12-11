@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.0"
+version: "1.1"
 modules:
   - "Internal Controls"
   - "Policies"
@@ -12,7 +12,7 @@ use_cases:
 # Title
 
 ```text
-Set Up Default All Items Views
+Setup - Set Up Default All Items Views
 ```
 
 ## Description
@@ -24,9 +24,9 @@ Use when a GRC team member wants a personal default "All Items" view in Internal
 ## Skill
 
 ```markdown
-# Set Up Default All Items Views
+# Setup - Set Up Default All Items Views
 
-Skill version: 1.0
+Skill version: 1.1
 
 ## Target modules
 

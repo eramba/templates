@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.3"
+version: "1.4"
 use_cases:
   - "Awareness Management"
 ---
@@ -8,7 +8,7 @@ use_cases:
 # Title
 
 ```text
-Create Awareness Materials from a Topic or Policy
+Awareness - Create Materials from a Topic or Policy
 ```
 
 ## Description
@@ -20,9 +20,9 @@ Use when a user requests awareness materials about a topic or Eramba policy. Und
 ## Skill
 
 ```markdown
-# Create Awareness Materials from a Topic or Policy
+# Awareness - Create Materials from a Topic or Policy
 
-Skill version: 1.3
+Skill version: 1.4
 
 ## Purpose
 
