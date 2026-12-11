@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.25"
+version: "1.26"
 status: "draft"
 modules:
   - "Policies"
@@ -27,7 +27,7 @@ tests:
 # Title
 
 ```text
-Adjust Policy and Internal Control Templates to Company Practice
+Compliance - Adjust Policy and Internal Control Templates to Company Practice
 ```
 
 ## Description
@@ -39,17 +39,17 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ## Skill
 
 ```markdown
-# Adjust Policy and Internal Control Templates to Company Practice
+# Compliance - Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.25
+Skill version: 1.26
 
 ## Purpose and boundaries
 
 This is step 1 of 3 in the template-based compliance workflow:
 
 1. **Adjust templates to company practice** (this skill).
-2. Assess compliance coverage: Compliant / Not Compliant / Not Applicable, coverage %, projects and exceptions (skill "Assess Compliance Coverage After Template Adjustment").
-3. Design internal control tests (skill "Design Internal Control Tests").
+2. Assess compliance coverage: Compliant / Not Compliant / Not Applicable, coverage %, projects and exceptions (skill "Compliance - Assess Coverage After Template Adjustment").
+3. Design internal control tests (skill "Compliance - Design Internal Control Tests").
 
 Make the policy, its Standards and its internal controls describe what the organization really does. Do not create projects for gaps or compliance exceptions, set Compliance Analysis strategy or efficacy, or configure audits; those belong to steps 2 and 3. Record gaps instead so step 2 can act on them without re-interviewing the user. The only items created outside Policies and Internal Controls are the records a Standard says are kept in an eramba module (section 4c).
 

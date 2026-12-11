@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.6"
+version: "1.7"
 status: "draft"
 modules:
   - "System Settings"
@@ -19,7 +19,7 @@ use_cases:
 # Title
 
 ```text
-Prepare the Basics for ISO 27001
+Compliance - Prepare the Basics for ISO 27001
 ```
 
 ## Description
@@ -31,9 +31,9 @@ Use when an organization new to ISO 27001 wants to prepare the basics before wor
 ## Skill
 
 ```markdown
-# Prepare the Basics for ISO 27001
+# Compliance - Prepare the Basics for ISO 27001
 
-Skill version: 1.6
+Skill version: 1.7
 
 ## Purpose and boundaries
 
@@ -127,7 +127,7 @@ Questions:
 3) "How many people work for the company, including contractors?" "1–10" / "11–50" / "51–250" / "251–1000" / "More than 1000" / "Not sure". Keep every later proposal proportionate: in a small company one person holds several roles.
 4) "Is this one company, or a group of companies (for example a parent company with subsidiaries in other countries)?" "One company" / "Several companies" / "Not sure". For several: a `record_list` with Company name, Country, What it does.
 5) Departments: in offline mode ask for the departments as a list with one line on what each does, and which one runs the security program. In eramba mode, show the user-created groups and propose them as departments ("Your eramba groups are Sales, IT, Finance. Are these your departments?"), as a multi-select plus free text for missing ones. Ask which group runs the security program (the GRC team) if not obvious from its name.
-   No user-created groups yet (step 0): ask for the departments as in offline mode, and for the team that runs the security program (for example GRC, Security or IT). At the step's confirmation, propose one group per department plus the GRC team, before the Business Units: Name = department or team name; Description = "Used by the <department> department of the organization." (GRC team: "Used by the administrators who run the security program."). Do not create user accounts; say in one sentence that people are added to the groups later (the skill "Set Up Basic Groups and Accounts" does that).
+   No user-created groups yet (step 0): ask for the departments as in offline mode, and for the team that runs the security program (for example GRC, Security or IT). At the step's confirmation, propose one group per department plus the GRC team, before the Business Units: Name = department or team name; Description = "Used by the <department> department of the organization." (GRC team: "Used by the administrators who run the security program."). Do not create user accounts; say in one sentence that people are added to the groups later (the skill "Setup - Set Up Basic Groups and Accounts" does that).
 
 Items (Business Units):
 - One company: one Business Unit per department. Name = department; Description = what it does in one line; Business Unit Contact = the matching group.

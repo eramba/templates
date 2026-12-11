@@ -1,6 +1,6 @@
 # Eramba AI Assistant Skills
 
-Store each completed skill in this directory as one Markdown file. Use a lowercase, hyphen-separated filename based on the skill title, for example `analyse-compliance-requirements.md`.
+Store each completed skill in this directory as one Markdown file. Name the skill as described in **Skill titles** below, and the file after the skill name without its prefix, for example `analyse-requirements.md` for `Compliance - Analyse Requirements`.
 
 Each skill file must begin with YAML metadata, followed by separate copyable Title, Description, and Instructions values:
 
@@ -23,7 +23,7 @@ tests:
 # Title
 
 ```text
-Skill title
+Compliance - Skill name
 ```
 
 ## Description
@@ -35,7 +35,7 @@ Brief description of when the skill is used and its purpose.
 ## Skill
 
 ```markdown
-# Skill title
+# Compliance - Skill name
 
 Skill version: 1.0
 
@@ -54,9 +54,33 @@ Complete skill instructions in Markdown.
 
 The `## Skill` section contains the full instructions. Write those instructions in Markdown syntax, which Eramba displays as plain text because its Instructions field does not support rich-text formatting. Wrap the Title and Description values in fenced `text` code blocks and the full Instructions value in a fenced `markdown` code block. GitHub displays a copy button for each field; copying a block copies only its contents, without the fence. Do not include the YAML metadata in the Eramba Instructions field.
 
-The first lines of the `## Skill` block must be the skill's `# Title` heading, a blank line, and `Skill version: X.Y`, matching `version` in the metadata. Eramba stores only the Instructions, so this line is the only way to see which version an instance has loaded. Update it whenever you bump `version`.
+The first lines of the `## Skill` block must be the skill's `# Title` heading (exactly the Title value, prefix included), a blank line, and `Skill version: X.Y`, matching `version` in the metadata. Eramba stores only the Instructions, so this line is the only way to see which version an instance has loaded. Update it whenever you bump `version`.
 
 Keep each skill self-contained in a single file. Do not add a separate instructions file for the same skill. The README is directory guidance, not a skill.
+
+## Skill titles
+
+Every Title has the form `Prefix - Name`: a prefix, a space, a hyphen, a space, then the skill name.
+
+- **Use-case prefix.** When the skill serves a use case, the prefix is that use case from **Allowed title prefixes** below. A skill that serves several use cases joins them with a hyphen and no spaces: `Compliance-Awareness - Name`.
+- **Module prefix.** When the skill works on one module on its own, without depending on a use-case workflow (for example, on the output of another skill), the prefix is the module name from **Allowed modules** without spaces, singular or plural, followed by `Module`: `InternalControlModule - Name` for module `Internal Controls`. A module is never a use-case prefix: `Audit`, `Policies` or `Internal Controls` alone are not valid prefixes.
+- **Setup** is for skills that configure eramba before any use-case work (groups, accounts, views).
+- **No repeated words.** The name must not repeat the prefix: `Compliance - Assess Coverage`, not `Compliance - Assess Compliance Coverage`; `OnlineAssessments - Create Questionnaires`, not `OnlineAssessments - Create Online Assessment Questionnaires`.
+- **Matching metadata.** A use-case prefix needs its use case in `use_cases` (shown in brackets below). A module prefix needs its module in `modules`.
+- **References.** When one skill names another (for example, `skill "Compliance - Design Internal Control Tests"`), use the full Title, prefix included, and update those references when a Title changes.
+
+## Allowed title prefixes
+
+To add a prefix, add it to this list in the same pull request.
+
+- `Setup` (any use case)
+- `Compliance` (`Compliance Management`)
+- `Risk` (`Risk Management`)
+- `Awareness` (`Awareness Management`)
+- `Incident` (`Incident Management`)
+- `OnlineAssessments` (`Online Assessments`)
+- `AccountReviews` (`Account Reviews`)
+- `DataPrivacy` (`Data Privacy`)
 
 ## Allowed use cases
 
@@ -93,7 +117,7 @@ Each skill can optionally have one or more of these. To add a module, add it to 
 
 ## Naming and file rules
 
-- The filename must be the Title, lowercased, with every run of non-alphanumeric characters replaced by a single hyphen, plus `.md`. Example: `Set Up Basic Groups and Accounts` → `set-up-basic-groups-and-accounts.md`.
+- The filename must be the Title's name part (after `Prefix - `), lowercased, with every run of non-alphanumeric characters replaced by a single hyphen, plus `.md`. Example: `Setup - Set Up Basic Groups and Accounts` → `set-up-basic-groups-and-accounts.md`. The prefix is left out so that changing a prefix does not rename the file.
 - `version` uses the `MAJOR.MINOR` format, for example `1.0`.
 
 ## No real organisations
@@ -102,4 +126,4 @@ Skills ship to every Eramba instance by default. Do not name real companies, org
 
 ## Validation
 
-A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, a changed skill's `author` does not include the pull request author's GitHub login, `use_cases` or `modules` contain a value not listed above, `version` is malformed, `status` is not `draft` or `production`, a `production` skill has no `tests` entry, a `tests` entry is incomplete, malformed, or out of date order, a required section or fence is missing, the `Skill version:` line is missing or does not match `version`, or the filename does not match the Title. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.
+A GitHub Actions check (`.github/workflows/validate-skills.yml`) runs `.github/scripts/validate_skills.py` on every pull request and push. It rejects a change when metadata is missing, a changed skill's `author` does not include the pull request author's GitHub login, `use_cases` or `modules` contain a value not listed above, `version` is malformed, `status` is not `draft` or `production`, a `production` skill has no `tests` entry, a `tests` entry is incomplete, malformed, or out of date order, a required section or fence is missing, the `Skill version:` line is missing or does not match `version`, the Title does not follow **Skill titles** (format, allowed prefix, matching `use_cases` or `modules`, repeated prefix word), the `## Skill` heading differs from the Title, or the filename does not match the Title's name part. The no-real-organisations rule is checked in review. Run it locally with `python3 .github/scripts/validate_skills.py`.
