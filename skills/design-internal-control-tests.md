@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.1"
+version: "1.2"
 modules:
   - "Internal Controls"
 use_cases:
@@ -24,7 +24,7 @@ Use after internal controls have been adjusted to company practice and complianc
 ```markdown
 # Compliance - Design Internal Control Tests
 
-Skill version: 1.1
+Skill version: 1.2
 
 ## Purpose and boundaries
 
@@ -48,7 +48,7 @@ Design and schedule future tests. Do not record test results: a completed audit 
 
 ## 2. Gather context per control
 
-- Read the control description, its step 1 "Template adjustment record" comment, linked policies, linked requirements, and existing audit configuration.
+- Read the control description, its "Template adjustment record" comment (written by the skill "Compliance - Adjust Policy and Internal Control Templates to Company Practice"; older ones say "(step 1)"), linked policies, linked requirements, and existing audit configuration.
 - If an audit is already configured, summarize it and move to the next control; do not create duplicates.
 - Confirm the operating facts: what is done, technology, frequency, operating group, and scope (applications, units, locations). If anything is missing, ask before designing the test.
 
@@ -85,5 +85,5 @@ Separate confirmed facts from assumptions. Ask the user to validate or revise be
 
 ## Finish
 
-Report each control with its frequency, next test date, owners, and annual hours, plus controls deferred and why. Remind the user that a failed test should trigger a new coverage assessment (step 2) for the linked requirements.
+Report each control with its frequency, next test date, owners, and annual hours, plus controls deferred and why. Remind the user that a failed test should trigger a new run of the skill "Compliance - Assess Coverage After Template Adjustment" for the linked requirements. Name skills by their title in anything the user sees, never as "step 1", "step 2" or "step 3".
 ```

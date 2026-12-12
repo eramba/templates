@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.27"
+version: "1.28"
 status: "draft"
 modules:
   - "Policies"
@@ -41,7 +41,7 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Compliance - Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.27
+Skill version: 1.28
 
 ## Purpose and boundaries
 
@@ -87,7 +87,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - Related Standards: Policy records of Document Type Standard whose Related Documents include the policy, or that are linked to a kept requirement or a related control, plus the record Standards for records a related control covers (for example scope, interested parties). Review them after the procedures and before the controls (sections 4a to 4c). A Standard with several parent policies is adjusted once: if it already has a step-1 comment, treat it as a related adjusted record and reuse its comment, unless this run selects a framework or condition its comment left out (then apply section 1a to it).
 - Related adjusted records: other policies, procedures or Standards that share an Internal Control or Compliance Analysis item with this policy and have a step-1 comment. Read their current text and step-1 comments; section 3 reuses them.
 - For the policy, each Standard and each control, collect the linked Compliance Analysis items: package, item ID, name, description, additional information. Use them to explain why a statement matters and as the only source of requirement IDs in the gap record. Framework tags in template text are used only for narrowing (section 2.1). Do not assess coverage here.
-- A record was already adjusted only if it has a "Template adjustment record (step 1)" comment; never infer it from dynamic statuses. If the policy was already adjusted: check section 1a; otherwise show the comment's date and ask whether to review it again.
+- A record was already adjusted only if it has a "Template adjustment record" comment (header "Template adjustment record (Compliance - Adjust Policy and Internal Control Templates to Company Practice)", or "Template adjustment record (step 1)" written by earlier versions); never infer it from dynamic statuses. If the policy was already adjusted: check section 1a; otherwise show the comment's date and ask whether to review it again.
 
 ## 1a. Re-run after new frameworks are installed
 
@@ -133,7 +133,7 @@ Start the first question with at most 3 plain sentences: this review makes the P
 
 ## 3. Capture organizational facts once
 
-Reuse of facts: before the first question, build the company fact set from every step-1 comment in eramba, not only on linked records. Find the records with `list_section_items` on `security-policies` and `security-services`, filtering `comment_message` for "Template adjustment record (step 1)"; read each with `list_section_comments` and keep only the "Facts:" line. Combine them, taking the newest value per key when comments disagree. Show every known fact key, including senior management, program owner and record locations, in one question ("You already told us the following. Is it still correct?") with "Yes, all still correct" / "Something has changed". Then ask only for missing facts. Frameworks are never reused; they always come from section 2.1.
+Reuse of facts: before the first question, build the company fact set from every step-1 comment in eramba, not only on linked records. Find the records with `list_section_items` on `security-policies` and `security-services`, filtering `comment_message` for "Template adjustment record" (both the current header and the older "(step 1)" one); read each with `list_section_comments` and keep only the "Facts:" line. Combine them, taking the newest value per key when comments disagree. Show every known fact key, including senior management, program owner and record locations, in one question ("You already told us the following. Is it still correct?") with "Yes, all still correct" / "Something has changed". Then ask only for missing facts. Frameworks are never reused; they always come from section 2.1.
 
 Reuse of statement answers: where related adjusted records already describe the same practice, propose the same wording and group such statements into one confirmation. Where this review would describe it differently (frequency, owner, scope), point out the difference, ask which is correct, and list the related record to correct in the final summary.
 
@@ -253,7 +253,7 @@ Discover contact fields with `get_section_form` for each record (policies and St
 
 Use this exact structure so step 2 can parse it:
 
-    Template adjustment record (step 1)
+    Template adjustment record (Compliance - Adjust Policy and Internal Control Templates to Company Practice)
     Date: <YYYY-MM-DD>
     Record: <Policy|Procedure|Standard|Internal Control> <ID> <name>
     Facts: company=<...>; company size=<...>; experience=<...>; frameworks=<...>; scope=<...>; contractors=<...>; senior management=<...>; program owner=<...>; technology=<...>; group=<...>; frequency=<...>; records=<record: place, ...>; assets=<types>
@@ -264,5 +264,5 @@ Facts is one line of `key=value` pairs separated by "; ", holding the full compa
 
 ## Finish
 
-Report, by name, the records saved, module items created or updated, related records corrected, draft or published state, items by type, and linked requirements affected. If the user stopped early, name every linked record still not adjusted and offer to continue. Suggest step 2 only when none is left. Do not move to another policy unless the user asks.
+Report, by name, the records saved, module items created or updated, related records corrected, draft or published state, items by type, and linked requirements affected. If the user stopped early, name every linked record still not adjusted and offer to continue. Suggest the skill "Compliance - Assess Coverage After Template Adjustment" only when none is left. In anything the user sees (messages, comments, reports), name skills by their title, never as "step 1", "step 2" or "step 3". Do not move to another policy unless the user asks.
 ```
