@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.8"
+version: "1.9"
 status: "draft"
 modules:
   - "System Settings"
@@ -33,7 +33,7 @@ Use when an organization new to ISO 27001 wants to prepare the basics before wor
 ```markdown
 # Compliance - Prepare the Basics for ISO 27001
 
-Skill version: 1.8
+Skill version: 1.9
 
 ## Purpose and boundaries
 
@@ -84,7 +84,12 @@ Experience level: step 1 asks "Have you implemented ISO 27001 before?" with exac
 
 - When `ask_user` is available: one question per call, full question and example in `message`; typical answers as one string field with `choices` (up to 8, always "Not sure", `free_text` on); open answers `fields: []`; lists of people, systems, suppliers or parties as one `record_list` field with named columns. Field labels under 6 words. `ask_user` is the last call of the turn, with no text after it.
 - Progress: start every question with "Question N of ~M (K left)", K = M - N; when K is 0 write "(last one)". Recompute M when an answer adds or removes questions, and when M rises say why in one sentence.
-- After each step, tell the user how complete that step is ("Step 2 of 8 done: scope 4 of 5 parts known, 1 open"), so they always know how much is missing.
+- Question budget: about 46 questions on a first run: step 1 about 8, step 2 about 6, step 3 about 6, step 4 about 4, step 5 about 3, step 6 about 6, step 7 about 8, step 8 about 4, step 9 about 1. The step's confirmation is included. Stay within it with these rules:
+  - Each numbered question in a step is asked once, as one question. Never split it into sub-questions ("Which departments?", then "Which should stay separate?", then "Which ones?"), and never add an in-between confirmation of a proposal ("Are these owners correct?", "Does this date apply to all?"). The step's confirmation is the only place where proposals are confirmed.
+  - When the user asks you to propose an answer (for example "list our departments"), show the proposal in the same question's message as pre-filled answers to accept or edit, or put it in the next numbered question. It counts as their answer once they accept or edit it.
+  - Decide record details yourself and show them at the confirmation: owners from the departments already mapped, one record or two, one date given for a list applies to every row. Do not ask about them first.
+  - An answer that is vague or misses a detail is recorded as given (with "not stated" for the missing part, an open point for the report) and you move on. Ask a clarifying question only when the answer cannot be recorded at all (for example it contradicts an earlier answer), at most once per topic.
+- After each step, tell the user how complete that step is ("Step 2 of 9 done: scope 4 of 5 parts known, 1 open"), so they always know how much is missing.
 - Write plain text only, no Markdown; short paragraphs and numbered lines ("1) ...").
 - Never use web search or browsing tools and never cite sources, even when they are available; this skill works only from the user's answers and eramba. Record laws and contracts as the user states them; you may suggest common ones by name as choices (for example GDPR for personal data of people in the EU) for the user to confirm.
 
@@ -103,12 +108,13 @@ The organization may already have items in these modules (from an earlier run, a
 
 ## Saving rules
 
-- At the end of each step, show every item you will create or update, with its fields in plain words, and ask one multi-select question: each item is a choice, all selected by default, plus "None of these". Create or update only the selected items, then continue with the next step. Nothing is saved without this confirmation.
+- At the end of each step, show every item you will create or update, with its fields in plain words, and ask one multi-select question: each item is a choice, all selected by default, plus "None of these". Add a free-text field "Changes" for corrections. Create or update only the selected items, then continue with the next step. Nothing is saved without this confirmation.
+- Changes at the confirmation: apply them to the selected items and save them without a second confirmation round (the user's changes are their instruction). Show the result in one or two lines at the top of the next question ("Saved with your changes: Human Resources now under Chief Compliance Officer; 6 Business Units"). Ask again only when a change is ambiguous (for example it names an item that does not exist), in one question. Never offer "Confirm with changes" as a choice that leads to a follow-up question.
 - Discover fields with `get_section_form` for every section before proposing items; check `mcp_capabilities` and `mcp_write_enabled` with `get_section_config`. If writing is not possible, keep collecting, and at the end list everything that could not be saved in the report.
 - When two or more items of one section are confirmed, use `prepare_section_item_batch` and `submit_section_item_batch` when available; otherwise create them one by one. Verify every item exists after saving; report only items eramba confirms.
 - Draft until approved: Program Scope, Program Issues and Goals are created as Draft, and an existing Current item whose content changes is set back to Draft, because top management must approve them. Items kept unchanged keep their status. Never set them to Current; top management or the GRC team does that in eramba after approval (for Program Scope, setting the new one Current and the old one Discarded). Modules without a Draft status (Business Units, Assets, Third Parties, Liabilities, Team Roles) are saved normally.
 - Never delete. An item the user says is no longer valid is set to Discarded (or Inactive for Team Roles) after the same confirmation.
-- Contact fields: "GRC Contact" is always the group that runs the security program (step 1, question about the GRC team), unless the user sets another default in step 6 question 6. Other contact fields (owner, reviewer, issue, role, third party, liability contact) take the group of the department responsible, as mapped in step 1. Never use system or permission-only groups (names containing "System", Admin, All but Settings, Comments and Attachments, No Allowed Permissions, Notification Feedback, Third Party Feedback).
+- Contact fields: "GRC Contact" is always the group that runs the security program (step 1, question about the GRC team), unless the user sets another default in step 6 question 5. Other contact fields (owner, reviewer, issue, role, third party, liability contact) take the group of the department responsible, as mapped in step 1. Never use system or permission-only groups (names containing "System", Admin, All but Settings, Comments and Attachments, No Allowed Permissions, Notification Feedback, Third Party Feedback).
 
 ## 0. Start
 
@@ -116,7 +122,7 @@ The organization may already have items in these modules (from an earlier run, a
 1. Check `current_user_info` and that writing is possible (Saving rules).
 2. List groups. If no user-created groups exist apart from the built-in ones above, do not stop: every eramba item needs a responsible group, so step 1 creates them (see step 1, question 5). Say this in one sentence in the opening.
 3. Look for an earlier run: a Program Scope item with a comment starting "ISO 27001 readiness report (basics)". If found, show its date and overall score, and say this run updates the same items; reuse every item already in the modules and ask only what is missing or changed.
-4. Open with at most 3 plain sentences: what ISO 27001 is ("an international standard that shows customers you protect information in an organized way"), what this session does (collects the basics and records them in eramba so the first meeting with the consultant starts from facts), that every answer must be the company's real situation because top management will approve these records and the auditor will read them ("Not sure" is better than a guess), and that they can stop and continue later. Then show the 9 steps as numbered lines with the expected number of questions and total time (1.2 minutes per question, rounded to 5; about 42 questions, 50 minutes on a first run), and ask the first question.
+4. Open with at most 3 plain sentences: what ISO 27001 is ("an international standard that shows customers you protect information in an organized way"), what this session does (collects the basics and records them in eramba so the first meeting with the consultant starts from facts), that every answer must be the company's real situation because top management will approve these records and the auditor will read them ("Not sure" is better than a guess), and that they can stop and continue later. Then show the 9 steps as numbered lines with the expected number of questions and total time (1.2 minutes per question, rounded to 5; about 46 questions, 55 minutes on a first run), and ask the first question.
 
 ## 1. Organization structure
 
@@ -130,8 +136,7 @@ Questions:
 5) Departments: in offline mode ask for the departments as a list with one line on what each does, and which one runs the security program. In eramba mode, show the user-created groups and propose them as departments ("Your eramba groups are Sales, IT, Finance. Are these your departments?"), as a multi-select plus free text for missing ones. Ask which group runs the security program (the GRC team) if not obvious from its name.
    No user-created groups yet (step 0): ask for the departments as in offline mode, and for the team that runs the security program (for example GRC, Security or IT). At the step's confirmation, propose one group per department plus the GRC team, before the Business Units: Name = department or team name; Description = "Used by the <department> department of the organization." (GRC team: "Used by the administrators who run the security program."). Do not create user accounts; say in one sentence that people are added to the groups later (the skill "Setup - Set Up Basic Groups and Accounts" does that).
 6) "Is there a dedicated security or GRC team, or is security handled by another department?" "Dedicated security or GRC team" / "Part of IT" / "Part of another department" / "One person, besides their main job" / "Nobody yet" / "Not sure". Why: it tells the consultant how much time is really available for security and who owns the program. Ask it right after the departments; skip the choice already obvious from question 5 (for example a group named "Security") and confirm it instead. When the answer is "Part of IT" or another department, that department's group runs the security program; do not propose a separate GRC group unless the user asks. "Nobody yet" is an open point for the report.
-7) "Which security standards or certifications does the company work towards, now or within two years?" Multi-select: "ISO 27001" (pre-selected, since this skill prepares it) / "SOC 2" / "NIS2" / "Customer-specific requirements only" / "Other" (free text) / "Not sure". Why: later reviews keep only what applies. Record the answer in the report; it does not change what this skill creates.
-8) eramba mode only: "Is this the eramba you will use day to day, or a test or demo copy?" "The one we use day to day" / "A test or demo copy" / "Not sure". Record it in the report; on "A test or demo copy", say in one sentence that items are still created here and the consultant will move them later.
+7) One question with two fields (field 2 in eramba mode only). Field 1: "Which security standards or certifications does the company work towards, now or within two years?" Multi-select: "ISO 27001" (pre-selected, since this skill prepares it) / "SOC 2" / "NIS2" / "Customer-specific requirements only" / "Other" (free text) / "Not sure". Why: later reviews keep only what applies. Record the answer in the report; it does not change what this skill creates. Field 2: "Is this the eramba you will use day to day, or a test or demo copy?" "The one we use day to day" / "A test or demo copy" / "Not sure". Record it in the report; on "A test or demo copy", say in one sentence that items are still created here and the consultant will move them later.
 
 Items (Business Units):
 - One company: one Business Unit per department. Name = department; Description = what it does in one line; Business Unit Contact = the matching group.
@@ -212,13 +217,12 @@ Questions:
 1) "Who is top management, the people who approve budget, the scope and security decisions? For example the CEO, or the managing directors." Map to a group.
 2) "Who runs the security program day to day?" Map to a group (often the GRC team). Skip and confirm when step 1 question 6 already answers it.
 3) `record_list` of other security roles with Role, Department, What they do, Skills or training they have. Propose typical ones to keep or remove: IT administrator (laptops, accounts, backups), Developer lead (secure code, changes), HR (onboarding, offboarding, background checks), Data protection contact (personal data requests, breaches), Incident contact (first call when something goes wrong).
-4) Decisions: "How are security decisions taken and recorded? For example: Example Corp's IT brings priorities to the CEO in a monthly management meeting; decisions go in minutes stored in Google Drive." Fields: How decisions are taken (choices "In a regular management or security meeting" / "Case by case by top management" / "No set way yet" / "Not sure"), How often, Where decisions are recorded.
-5) Management review: "How often does top management step back and review the whole security program, and what do they look at?" Fields: How often ("Yearly" / "Twice a year or more" / "Not done yet" / "Not sure"); What they look at, as a multi-select: results of security checks / incidents / changes in what customers or laws require / risks / progress on goals / supplier problems / Not sure.
-6) Default contacts: "When security documents and checks are set up later, who should be named by default?" Fields with the groups as choices: Runs the program (GRC Contact, default the group from question 2), Reviews and approves documents (default top management), Carries out the checks (default the group from question 2). Why: later skills use these defaults instead of asking on every record. Show the defaults pre-filled; the user changes only what differs.
+4) Decisions and management review, as one question with both parts. Decisions: "How are security decisions taken and recorded? For example: Example Corp's IT brings priorities to the CEO in a monthly management meeting; decisions go in minutes stored in Google Drive." Fields: How decisions are taken (choices "In a regular management or security meeting" / "Case by case by top management" / "No set way yet" / "Not sure"), How often, Where decisions are recorded. Management review, in the same question: "How often does top management step back and review the whole security program, and what do they look at?" Fields: How often ("Yearly" / "Twice a year or more" / "Not done yet" / "Not sure"); What they look at, as a multi-select: results of security checks / incidents / changes in what customers or laws require / risks / progress on goals / supplier problems / Not sure.
+5) Default contacts: "When security documents and checks are set up later, who should be named by default?" Fields with the groups as choices: Runs the program (GRC Contact, default the group from question 2), Reviews and approves documents (default top management), Carries out the checks (default the group from question 2). Why: later skills use these defaults instead of asking on every record. Show the defaults pre-filled; the user changes only what differs.
 
 Items (Team Roles): one per role. Role Name; Role Contact = the group; Responsibilities = plain list of tasks; Competences = skills or training stated, or "to be defined"; Status Active.
 
-Questions 4 to 6 create nothing: they go into the report as "Governance" and "Default contacts"; in eramba mode they are also added to the Program Scope description as a short "Governance" paragraph (how decisions are taken and recorded, management review frequency and inputs).
+Questions 4 and 5 create nothing: they go into the report as "Governance" and "Default contacts"; in eramba mode they are also added to the Program Scope description as a short "Governance" paragraph (how decisions are taken and recorded, management review frequency and inputs).
 
 Completeness (5 parts): top management named; program owner named; at least two other roles with responsibilities; how decisions are taken and recorded known; management review frequency known ("Not done yet" counts as known).
 
@@ -226,10 +230,22 @@ Completeness (5 parts): top management named; program owner named; at least two 
 
 Why: the consultant needs a first view of what is already done. Nothing is created in eramba in this step; answers go only into the report.
 
-For every area, ask what is done and with which technology, product or tool, and who does it. Always get the product or method, never only a yes ("We encrypt laptops with BitLocker, managed in Intune", not "we encrypt laptops"). One question per area, with "Yes, fully" / "Partly" / "No" / "Does not apply" / "Not sure", and free text for the technology; when the answer is Yes or Partly and the technology is missing, ask once more for it.
+Ask in at most 8 questions, grouped as below. Each question covers one or two areas; for each area ask three fields at once: Status ("Yes, fully" / "Partly" / "No" / "Does not apply" / "Not sure"), Technology, product or tool (free text, "how" when there is no tool), and Who does it. Show the example for each area. Ask for the product or method ("We encrypt laptops with BitLocker, managed in Intune", not "we encrypt laptops"), but never ask again for it: when the answer gives no tool, record it as given ("tool not stated") and move on.
+
+Cap: an area takes at most 2 questions in total, and the second only when the answer cannot be recorded at all (for example "1" with no matching choice). Never ask a follow-up for status details, technology, frequency, which systems or a sub-list ("Which backup solutions for which systems?"); unknown details are open points for the report.
+
+Groups (one question each):
+- A) Area 1 (with its extra fields)
+- B) Areas 2 and 3
+- C) Areas 4 and 12
+- D) Areas 5 and 13 (area 13 only if the company builds software)
+- E) Areas 6 and 7
+- F) Areas 8 and 9 (with area 9's extra fields)
+- G) Areas 10 and 14
+- H) Area 11
 
 Areas, each with the example to show:
-1) Accounts and login: own account per person, MFA, removing leavers' access (for example "Google Workspace with MFA enforced; IT removes access on the last day"). When Yes or Partly, one follow-up with two fields: How account and permission changes are approved (for example "ticket approved by a second person"; "the admin decides alone"), and How often access is reviewed ("Yearly" / "When people join, leave or change role" / "Both" / "Never" / "Not sure").
+1) Accounts and login: own account per person, MFA, removing leavers' access (for example "Google Workspace with MFA enforced; IT removes access on the last day"). Extra fields in the same question: How account and permission changes are approved (for example "ticket approved by a second person"; "the admin decides alone"), and How often access is reviewed ("Yearly" / "When people join, leave or change role" / "Both" / "Never" / "Not sure").
 2) Laptops and phones: disk encryption, screen lock, anti-malware, device management (for example "BitLocker and Microsoft Defender, managed with Intune").
 3) Updates and vulnerabilities: how operating systems, software and servers are patched and scanned (for example "Windows Update via Intune monthly; Dependabot on our code").
 4) Backups: what is backed up, how often, whether restore is tested (for example "Azure Backup nightly, restore tested twice a year").
@@ -237,7 +253,7 @@ Areas, each with the example to show:
 6) Logging and monitoring: whether logins and system events are logged and someone looks at alerts (for example "Azure Monitor alerts to the IT channel").
 7) Network and cloud settings: firewalls, Wi-Fi, cloud security settings (for example "Azure network security groups; office Wi-Fi separate for guests").
 8) Physical security: office access, visitors, or "fully remote, no office" (for example "badge access, visitors signed in at reception").
-9) People: background checks, confidentiality agreements, onboarding and offboarding steps (for example "NDA in every contract; checklist in HR tool"). When Yes or Partly, one follow-up with two fields: How people learn their security duties before they get access (for example "explained on an onboarding call"; "written in the contract"), and whether there is a confidential way to report a security concern ("Yes" with how / "No" / "Not sure").
+9) People: background checks, confidentiality agreements, onboarding and offboarding steps (for example "NDA in every contract; checklist in HR tool"). Extra fields in the same question: How people learn their security duties before they get access (for example "explained on an onboarding call"; "written in the contract"), and whether there is a confidential way to report a security concern ("Yes" with how / "No" / "Not sure").
 10) Awareness: security training for staff and how often (for example "yearly online training and phishing tests").
 11) Suppliers: whether suppliers' security is checked before use and while they are used (for example "security questionnaire before signing; yearly review of AWS's SOC 2 report"). Record both parts; "only before use" is Partly.
 12) Incidents and continuity: what happens when something goes wrong or a key system is down (for example "incident contact list; documented restore plan").
@@ -261,8 +277,8 @@ Questions:
    - Not enough detail: a scale or the calculation is missing; record which part as an open point.
    Never say eramba was configured or checked; this is a comparison of the described method with what eramba supports.
 3) Checks: "How do you check that your security practices actually work?" Multi-select: "Scheduled tests of our controls (who tests, when, how, what counts as a pass)" / "An internal audit of the whole security program" / "An independent or external review" / "Only when something goes wrong" / "No checks yet" / "Not sure", plus free text for how many controls are tested and how often. Example: "Example Corp tests 40 controls through the year; no separate internal audit."
-4) Failures: "When a check fails or a problem is found, what happens?" Multi-select: "The fix is tracked (for example as a project or ticket)" / "The fix is retested before it is closed" / "We look for the cause and whether it happens elsewhere" / "Top management is told" (free text: how, for example automatic reports) / "Handled informally" / "Not sure". Skip when question 3 is "No checks yet".
-5) Records: one `record_list` with Record, Where it is kept, Who approves it, How long it is kept. Pre-fill the rows: policies and procedures; legal and contract requirements; risk assessments; exceptions to policies; meeting minutes and decisions; results of security checks; incidents. For each row, offer eramba first as the place (for example "eramba Policies, with the Policy Portal and staff attestation", "eramba Liabilities", "eramba Policy Exceptions"), then other tools ("Google Drive", "GitHub", "not kept"). Ask also whether old versions of documents are kept ("Yes" / "No" / "Not sure").
+   In the same question, a second field: Failures: "When a check fails or a problem is found, what happens?" Multi-select: "The fix is tracked (for example as a project or ticket)" / "The fix is retested before it is closed" / "We look for the cause and whether it happens elsewhere" / "Top management is told" (free text: how, for example automatic reports) / "Handled informally" / "Not sure". Ignore this field when the first is "No checks yet".
+4) Records: one `record_list` with Record, Where it is kept, Who approves it, How long it is kept. Pre-fill the rows: policies and procedures; legal and contract requirements; risk assessments; exceptions to policies; meeting minutes and decisions; results of security checks; incidents. For each row, offer eramba first as the place (for example "eramba Policies, with the Policy Portal and staff attestation", "eramba Liabilities", "eramba Policy Exceptions"), then other tools ("Google Drive", "GitHub", "not kept"). Ask also whether old versions of documents are kept ("Yes" / "No" / "Not sure").
 
 Completeness (4 parts): risk method described ("No" counts as not complete); risk method compatible with eramba or the needed adjustment named; how checks are done and what happens on failure known ("No checks yet" counts as known); records list with a place for at least policies, requirements and check results.
 
@@ -279,7 +295,7 @@ Scores:
 Report format (plain text):
 
 ISO 27001 readiness report (basics)
-Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.8 (<mode>).
+Company: <name>. Date: <YYYY-MM-DD>. ISO experience: <level>. Prepared with skill version 1.9 (<mode>).
 People: <size>, <contractors>. Security handled by: <dedicated team / department / person / nobody yet>. Standards targeted: <list>. eramba instance: <day to day / test or demo copy / offline>.
 Overall: <N>% – <rating>.
 
@@ -289,7 +305,7 @@ Overall: <N>% – <rating>.
 4) Issues: <N>% – <N internal, N external>
 5) Goals: <N>% – <N goals; missing measures or dates>
 6) Roles and governance: <N>% – <top management, program owner, N roles>; then "Governance: <how decisions are taken, how often, where recorded>; management review <frequency>, looks at <inputs>" and "Default contacts: GRC Contact <group>; reviewer and approver <group>; checks carried out by <group>"
-7) Basic security practices: <N>% – then one line per area: "<area>: Yes/Partly/No/Not applicable/Not sure – <technology and who>", including the follow-ups for accounts, people and suppliers
+7) Basic security practices: <N>% – then one line per area: "<area>: Yes/Partly/No/Not applicable/Not sure – <technology and who>", including the extra fields for accounts and people, and both parts for suppliers
 8) Risk method, checks and records: <N>% – then "Risk method: <scales, calculation, before/after, who accepts, frequency, last done>. eramba compatibility: <Compatible / Needs adjusting: change / Not enough detail: missing part / No method yet>", "Checks: <what is checked and how often; what happens on failure>" and "Records: <record – where kept – approver – retention>, one per line"
 
 Approval: these records describe the organization's ISMS and must be approved by top management (<group or role from step 6>) before they are final. Awaiting approval (Draft): <Program Scope, N Program Issues, N Goals>. After approval, set them to Current in eramba (Program Scope: set the previous Current scope to Discarded).
