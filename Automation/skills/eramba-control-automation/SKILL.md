@@ -2,7 +2,7 @@
 name: eramba-control-automation
 description: Assess, create or debug eramba internal-control audit automations from existing methodologies and success criteria, supplied through eramba MCP, CSV, files or text.
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # eramba control automation
@@ -40,6 +40,8 @@ Before treating a provider field as proof, document its meaning in this deployme
 Implement every outcome the methodology needs. If manual work remains, the code must have a pending path that records available evidence and follow-up without setting a final result or completion dates. A comment requesting escalation does not perform or confirm escalation. Do not silently treat missing automation coverage as a proven control failure. Explain existing-result and rerun behavior.
 
 Read [PHP execution notes](references/php-execution.md) before generating or fixing PHP. The script runs inside eramba and uses its supplied helpers for updates, comments and attachments, even when the agent read the definition through the API. External provider calls use dedicated read-only credentials stored in eramba Secrets.
+
+Route every eramba create, edit, comment or attachment by module. If the target record is in the module where the automation runs, use only the built-in wrappers (`addObjectMacro`, `editObjectMacro`, `addCommentMacro`, `uploadAttachmentMacro`) and the item macros; add no eramba API calls, URL or token for those operations, nor for reading the item back before or after the write. Only when a required operation targets another module, or needs data no wrapper or macro supplies, use the eramba REST API: ask the user for the exact endpoints and an API credential stored as an eramba Secret, and state in the README which operation needs it and why the wrappers cannot do it. Never add the API merely to preserve, merge or confirm a same-module write; document the resulting limitation instead and confirm persistence agent-side through MCP.
 
 If working in this repository, read [Writing automations](../../docs/writing-automations.md), adapt the [PHP template](../../_TEMPLATE/Internal%20Control/run.php) and its [README outline](../../_TEMPLATE/Internal%20Control/README.md), and consult the [catalogue](../../docs/internal-controls.md) for examples. If the skill was installed separately, locate these in the provided checkout; they are optional scaffolding, not a dependency on a fixed local path. Produce a complete script and guide even when no scaffold is supplied.
 

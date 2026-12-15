@@ -6,6 +6,15 @@ Read when generating or troubleshooting PHP for eramba Automations. Use the func
 
 The generated script runs inside eramba Automations. Use supplied helpers for eramba operations; do not implement raw eramba API requests, custom session handling or a separate eramba API login. External evidence providers may still require their own HTTP/SDK calls and credentials stored in automation Secrets.
 
+### Same module or another module
+
+| Target of the CRUD operation | Use | Credentials |
+|---|---|---|
+| A record in the module where the automation runs (the triggering item, or a new item of that module) | `addObjectMacro`, `editObjectMacro`, `addCommentMacro`, `uploadAttachmentMacro`, with the item ID macro | None for eramba |
+| A record in any other module, or data no wrapper or item macro supplies | eramba REST API | Endpoint(s) and an API token from the user, stored as an eramba Secret |
+
+`addObjectMacro` and `editObjectMacro` only act on their own module. When the API is genuinely required, ask the user for the endpoints and credential; do not guess paths. Do not add API reads to merge with or verify a same-module write: the wrapper response is the in-script result, and persistence is confirmed afterwards through MCP. If a wrapper write replaces a field the script cannot read, say so in the README.
+
 Confirm helper signatures and editable fields in the destination's automation documentation. Reference signatures include:
 
 - `editObjectMacro(array|string $fields, string|int|null $routeOrId = null): string` updates an object using the execution context or a supported explicit target ID. Supply the documented field values; let the helper handle transport and authentication.
