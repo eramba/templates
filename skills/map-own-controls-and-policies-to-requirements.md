@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.1"
+version: "1.2"
 status: "draft"
 modules:
   - "Policies"
@@ -28,7 +28,7 @@ Use when the organization loaded its own internal controls and policies and now 
 ```markdown
 # Compliance - Map Own Controls and Policies to Requirements
 
-Skill version: 1.1
+Skill version: 1.2
 
 ## Purpose and boundaries
 
@@ -103,10 +103,10 @@ Keep the answers for the whole conversation.
 
 Use only the requirement statement: the description text before any "Additional Information:" line. Use the additional information only to interpret it.
 
-1. Break the requirement into obligations: one per distinct "shall/must/should" action, frequency, scope element or evidence expectation. Number them O1, O2 ... and quote or closely paraphrase the source text.
-2. For each obligation, look for candidate records among the organization's Internal Controls and Policies: match on what the record does (its name, objective, description and, for a candidate Policy, its content), not on shared words alone. A record is a candidate only when a specific sentence in it addresses the obligation. Keep that sentence as the reason.
+1. Break the requirement into obligations using only the words of its own statement: one per distinct action verb ("defined", "enforced", "communicated"), frequency, or group of people or things the statement names. Number them O1, O2 ... and quote the source words. Never add an obligation the statement does not name (for example contractors, confirmed events or evidence of completion, unless the statement says so), never split a listed pair such as "observed or suspected" or "through appropriate channels in a timely manner" into more than one obligation per quality it names, and never take obligations from the additional information or general knowledge. The same statement must always give the same obligations.
+2. For each obligation, look for candidate records (link every record that supports a Met obligation or partly addresses one, for example a non-disclosure agreement control for duties after termination) among the organization's Internal Controls and Policies: match on what the record does (its name, objective, description and, for a candidate Policy, its content), not on shared words alone. A record is a candidate only when a specific sentence in it addresses the obligation. Keep that sentence as the reason.
 3. Classify each obligation:
-   - Met: a candidate record states that it is done, and nothing in the records or the answers contradicts it.
+   - Met: a candidate record states that it is done, and nothing in the records or the answers contradicts it. One record sentence meets only the obligations it states; do not count it more than once for the same obligation.
    - Not met: no record states it, a record states less than the requirement (for example a longer interval), or it is only planned.
    - Not applicable: it cannot apply to the company, with a concrete reason the user confirmed (for example "no paper records"). "We do not want to do it" is not Not applicable; it is Not met and goes to the intent question.
    - Unknown: no record addresses it, or the records contradict each other.
@@ -122,6 +122,8 @@ This section is the only place that defines the score; change it here if the sco
 - Coverage % = Met obligations ÷ (all obligations − Not applicable obligations) × 100.
 - Efficacy accepts only multiples of 10: round the coverage down to the nearest 10 (75% becomes 70%). Keep the exact percentage and the arithmetic in the Description.
 - All obligations weigh the same unless the user gives weights; record any weights in the Description.
+- Evidence is only what you read: name the record and quote its sentence. Never refer to documents, agreements or systems you did not read (write "no record states ...", not "the agreements reviewed do not ...").
+- Averages and totals in any report are computed from the saved Efficacy values (state "average Efficacy"), never estimated.
 - Show each requirement's result as numbered lines: obligation, classification, the record and sentence that support it (or "no record"), proposed action; then the proposed links, coverage, Efficacy and Strategy, with the arithmetic (for example "3 met of 4 applicable = 75%, Efficacy 70%").
 
 ## 6. Strategy, Projects and Exceptions
@@ -132,7 +134,7 @@ This section is the only place that defines the score; change it here if the sco
   - Not Compliant: only when the user chose "Accept the gap" in the intent question. Explain in one sentence that it records a decision not to comply, and propose a Compliance Exception with the reason.
 - Intent is asked, never inferred. Before the batch summary, if any requirement in the batch has Not applicable obligations or obligations the user said the company does not do, ask one intent question listing each candidate (requirement, obligations, what the records and answers say), with options per candidate: "Close the gap: Compliant and a Project (recommended)", "Accept the gap: Not Compliant and a Compliance Exception" (or "Does not apply: Not Applicable and a Compliance Exception" when every obligation is Not applicable), "Not sure: Compliant and a Project, revisit later". Without an explicit choice, keep Compliant and a Project.
 - When only some obligations are Not applicable, no exception: record each in the Description as "Not applicable: <obligation>: <reason>" and score on the rest.
-- Projects: group Not met obligations that share the same owner group and outcome into one Project, across requirements, and link it to all of them. Check existing Projects first and propose extending one instead of duplicating it. Each Project states the problem (which obligations of which requirements and why), a suggested fix sized to the company and based only on the records and answers, the records to update when done (for "done in practice, not documented": "Document <practice> in <Policy or Internal Control>"), and 2 to 5 tasks. Proposed defaults: owner group (groups rule), start date today, deadline 4 months from today, status "Ongoing". Never propose budgets or specific products.
+- Projects: one Project per practice to set up or change (for example screening, the employment contract, the disciplinary process), so one person can finish it; link it to every requirement that practice affects. Do not merge different practices into one Project only because they share an owner group. Check existing Projects first and propose extending one instead of duplicating it. Each Project states the problem (which obligations of which requirements and why), a suggested fix sized to the company and based only on the records and answers, the records to update when done (for "done in practice, not documented": "Document <practice> in <Policy or Internal Control>"), and 2 to 5 tasks. Proposed defaults: owner group (groups rule), start date today, deadline 4 months from today, status "Ongoing". Never propose budgets or specific products.
 - Compliance Exceptions: requirement, obligations covered, reason, GRC Contact and Requester Contact (groups rule), expiration one year from today. Link the requirement through the exception's own Related Compliance Items field.
 
 ## 7. Confirm and save (per batch)
