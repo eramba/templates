@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.2"
+version: "1.3"
 status: "draft"
 modules:
   - "Policies"
@@ -28,7 +28,7 @@ Use when the organization loaded its own internal controls and policies and now 
 ```markdown
 # Compliance - Map Own Controls and Policies to Requirements
 
-Skill version: 1.2
+Skill version: 1.3
 
 ## Purpose and boundaries
 
@@ -103,7 +103,7 @@ Keep the answers for the whole conversation.
 
 Use only the requirement statement: the description text before any "Additional Information:" line. Use the additional information only to interpret it.
 
-1. Break the requirement into obligations using only the words of its own statement: one per distinct action verb ("defined", "enforced", "communicated"), frequency, or group of people or things the statement names. Number them O1, O2 ... and quote the source words. Never add an obligation the statement does not name (for example contractors, confirmed events or evidence of completion, unless the statement says so), never split a listed pair such as "observed or suspected" or "through appropriate channels in a timely manner" into more than one obligation per quality it names, and never take obligations from the additional information or general knowledge. The same statement must always give the same obligations.
+1. Break the requirement into obligations using only the words of its own statement, with this fixed rule: one obligation per action the statement asks for (for example "defined", "enforced", "communicated", "signed"); one per quality of an action it names (a timing or frequency such as "prior to joining" or "regularly", a manner such as "proportional to the risks", "through appropriate channels", "in a timely manner"); and one per additional group of people or situation beyond the main one (for example "other relevant interested parties", "change of employment" next to "termination"). A list joined by "or" or "and" inside one quality ("observed or suspected", "laws, regulations and ethics") is one obligation. Number them O1, O2 ... and quote the source words. Never add an obligation the statement does not name, and never take obligations from the additional information or general knowledge. The same statement must always give the same obligations. Example: "A disciplinary process should be formalized and communicated to take actions against personnel and other relevant interested parties" gives O1 formalized, O2 communicated, O3 covers other relevant interested parties.
 2. For each obligation, look for candidate records (link every record that supports a Met obligation or partly addresses one, for example a non-disclosure agreement control for duties after termination) among the organization's Internal Controls and Policies: match on what the record does (its name, objective, description and, for a candidate Policy, its content), not on shared words alone. A record is a candidate only when a specific sentence in it addresses the obligation. Keep that sentence as the reason.
 3. Classify each obligation:
    - Met: a candidate record states that it is done, and nothing in the records or the answers contradicts it. One record sentence meets only the obligations it states; do not count it more than once for the same obligation.
