@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.0"
+version: "1.1"
 status: "draft"
 modules:
   - "Policies"
@@ -28,7 +28,7 @@ Use when the organization loaded its own internal controls and policies and now 
 ```markdown
 # Compliance - Map Own Controls and Policies to Requirements
 
-Skill version: 1.0
+Skill version: 1.1
 
 ## Purpose and boundaries
 
@@ -62,7 +62,7 @@ Assume the user has no GRC knowledge. You lead; the user answers questions about
 - "Not sure", "unknown" and "we don't know" are valid answers. Record them as open points and move on; never ask the same thing again in other words.
 - Unexpected answers (a single character, a stray symbol, a likely typo) are never a stop: reply with one short "Did you mean ...?" offering the options again plus "Stop here". Stop only on an explicit stop word ("stop", "pause", "cancel", "quit", "later") or a stop option.
 - Progress: while assessing, start each question with "Requirement R of T" and "Batch B of C, question n of m" (m fixed when the batch starts; raise it once, with a reason, only if an answer truly needs an unplanned question).
-- Groups: whenever a field takes a group (project owner, Compliance Exception GRC Contact and Requester Contact), read the existing groups once (`list_section_items` on `groups`, or the field options in `get_section_form`), leave out system and permission-only groups, and propose a default: GRC Contact = the group that runs the compliance program (usually named "GRC"); project owner = the group that owns the linked records the project changes, otherwise the GRC group; Requester Contact = the GRC group. Offer other groups as numbered options only if the user changes the default. Never ask for a free-text person or group name.
+- Groups: whenever a field takes a group (project owner, Compliance Exception GRC Contact and Requester Contact), read the existing groups once (`list_section_items` on `groups`, or the field options in `get_section_form`), leave out system and permission-only groups, and propose a default: GRC Contact = the group that runs the compliance program (usually named "GRC"); project owner = the department group that does the work, as named in the linked records' text or their collaborator field (for example Human Resources for hiring practices), otherwise the GRC group; Requester Contact = the GRC group. Offer other groups as numbered options only if the user changes the default. Never ask for a free-text person or group name.
 
 ## Work once, reuse everywhere
 
@@ -77,7 +77,7 @@ Tool calls are slow. Load this skill once per conversation. Read each record onc
 - Introduce the work in at most 3 plain sentences: this maps your own Internal Controls and Policies to the requirements you choose and proposes Strategy, Efficacy, Projects and Exceptions; nothing is saved until you approve it; your controls and policies are not changed.
 - Ask what to analyse, unless the user already said it: 1) one or more requirements (give their IDs or names), 2) one chapter, 3) a whole package, 4) every package, plus "Not sure". For chapters and packages, list the options found in Compliance Packages so the user picks by number. Accept a mix (for example "chapter 6 and 5.24").
 - List the Compliance Analysis items in scope with `list_section_items` on `compliance-managements`, using filters from `get_section_config`. Read each item's existing Strategy, Efficacy, Description and links.
-- Requirements that already have a Strategy, links or an Efficacy other than empty were assessed before. Show how many, and ask once: 1) "Skip them (recommended)", 2) "Review them too: keep current links, propose only additions and a new Efficacy". Never overwrite them without this choice.
+- Requirements that already have a Strategy, at least one linked Internal Control, Policy, Project or Compliance Exception, or an Efficacy above 0 were assessed before (eramba stores an untouched Efficacy as 0, so 0 alone does not count). Show how many, and ask once: 1) "Skip them (recommended)", 2) "Review them too: keep current links, propose only additions and a new Efficacy". Never overwrite them without this choice.
 - Readiness: the skill needs at least one Internal Control or Policy in eramba. If there are none, stop and say to import the organization's controls and policies first.
 - Template records: an Internal Control or Policy created from an eramba template that was never adjusted to the company is not the organization's own practice. Treat a record as the organization's own when it was not created from a template, or when it carries a "Template adjustment record" comment, or when the user confirms it describes what the company does. Leave the other template records out of the candidates and list them in the Finish report as "template records not adjusted yet", suggesting the skill "Compliance - Adjust Policy and Internal Control Templates to Company Practice".
 
