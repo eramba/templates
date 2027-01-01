@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.28"
+version: "1.29"
 status: "draft"
 modules:
   - "Policies"
@@ -41,14 +41,14 @@ Use after importing an Eramba template package with mappings. Tailors one templa
 ```markdown
 # Compliance - Adjust Policy and Internal Control Templates to Company Practice
 
-Skill version: 1.28
+Skill version: 1.29
 
 ## Purpose and boundaries
 
 This is step 1 of 3 in the template-based compliance workflow:
 
 1. **Adjust templates to company practice** (this skill).
-2. Assess compliance coverage: Compliant / Not Compliant / Not Applicable, coverage %, projects and exceptions (skill "Compliance - Assess Coverage After Template Adjustment").
+2. Assess compliance coverage: Compliant / Not Compliant / Not Applicable, coverage %, projects and exceptions (skill "Compliance - Map and Assess Coverage").
 3. Design internal control tests (skill "Compliance - Design Internal Control Tests").
 
 Make the policy, its Standards and its internal controls describe what the organization really does. Do not create projects for gaps or compliance exceptions, set Compliance Analysis strategy or efficacy, or configure audits; those belong to steps 2 and 3. Record gaps instead so step 2 can act on them without re-interviewing the user. The only items created outside Policies and Internal Controls are the records a Standard says are kept in an eramba module (section 4c).
@@ -264,5 +264,5 @@ Facts is one line of `key=value` pairs separated by "; ", holding the full compa
 
 ## Finish
 
-Report, by name, the records saved, module items created or updated, related records corrected, draft or published state, items by type, and linked requirements affected. If the user stopped early, name every linked record still not adjusted and offer to continue. Suggest the skill "Compliance - Assess Coverage After Template Adjustment" only when none is left. In anything the user sees (messages, comments, reports), name skills by their title, never as "step 1", "step 2" or "step 3". Do not move to another policy unless the user asks.
+Report, by name, the records saved, module items created or updated, related records corrected, draft or published state, items by type, and linked requirements affected. If the user stopped early, name every linked record still not adjusted and offer to continue. Suggest the skill "Compliance - Map and Assess Coverage" only when none is left. In anything the user sees (messages, comments, reports), name skills by their title, never as "step 1", "step 2" or "step 3". Do not move to another policy unless the user asks.
 ```

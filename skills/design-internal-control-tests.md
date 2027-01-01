@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "1.2"
+version: "1.3"
 modules:
   - "Internal Controls"
 use_cases:
@@ -24,7 +24,7 @@ Use after internal controls have been adjusted to company practice and complianc
 ```markdown
 # Compliance - Design Internal Control Tests
 
-Skill version: 1.2
+Skill version: 1.3
 
 ## Purpose and boundaries
 
@@ -85,5 +85,5 @@ Separate confirmed facts from assumptions. Ask the user to validate or revise be
 
 ## Finish
 
-Report each control with its frequency, next test date, owners, and annual hours, plus controls deferred and why. Remind the user that a failed test should trigger a new run of the skill "Compliance - Assess Coverage After Template Adjustment" for the linked requirements. Name skills by their title in anything the user sees, never as "step 1", "step 2" or "step 3".
+Report each control with its frequency, next test date, owners, and annual hours, plus controls deferred and why. Remind the user that a failed test should trigger a new run of the skill "Compliance - Map and Assess Coverage" for the linked requirements. Name skills by their title in anything the user sees, never as "step 1", "step 2" or "step 3".
 ```
