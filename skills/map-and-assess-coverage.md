@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "2.0"
+version: "2.1"
 status: "draft"
 modules:
   - "Policies"
@@ -28,7 +28,7 @@ Use to map and assess compliance coverage, whatever your path: your own controls
 ```markdown
 # Compliance - Map and Assess Coverage
 
-Skill version: 2.0
+Skill version: 2.1
 
 ## Purpose and boundaries
 
@@ -132,7 +132,7 @@ Use only the requirement statement: the description text before any "Additional 
 
 This section is the only place that defines the score; change it here if the scoring method changes.
 
-- Coverage % = Met obligations ÷ (all obligations − Not applicable obligations) × 100.
+- Coverage % = Met obligations ÷ (all obligations − Not applicable obligations) × 100. Coverage says how much the linked records meet the requirement; it is the same whatever the Strategy. A Not Applicable or Not Compliant requirement keeps the coverage its records give (a requirement can be Not Applicable with 80% coverage). If every obligation is Not applicable, leave the Efficacy as it is and say so.
 - Efficacy accepts only multiples of 10: round the coverage down to the nearest 10 (75% becomes 70%). Keep the exact percentage and the arithmetic in the Description.
 - All obligations weigh the same unless the user gives weights; record any weights in the Description.
 - Evidence is only what you read: name the record and quote its sentence. Never refer to documents, agreements or systems you did not read (write "no record states ...", not "the agreements reviewed do not ...").
@@ -141,11 +141,11 @@ This section is the only place that defines the score; change it here if the sco
 
 ## 7. Strategy, Projects and Exceptions
 
-- Strategy records intent, not the score. Use the option names from `get_section_form`:
+- Strategy records what the company wants to do with the requirement; it is unrelated to coverage and never changes the score. Use the option names from `get_section_form`:
   - Compliant (default): the organization intends to meet the requirement, whatever today's coverage is. When coverage is below 100%, propose a Project for the Not met obligations.
-  - Not Applicable: every obligation is Not applicable and the user confirmed it in the intent question. Propose one Compliance Exception with the reason.
+  - Not Applicable: the user said in the intent question that the requirement does not apply to the company. Propose one Compliance Exception with the reason, and still record the coverage.
   - Not Compliant: only when the user chose "Accept the gap" in the intent question. Explain in one sentence that it records a decision not to comply, and propose a Compliance Exception with the reason.
-- Intent is asked, never inferred. Before the batch summary, if any requirement in the batch has Not applicable obligations or obligations the user said the company does not do, ask one intent question listing each candidate (requirement, obligations, what the records and answers say), with options per candidate: "Close the gap: Compliant and a Project (recommended)", "Accept the gap: Not Compliant and a Compliance Exception" (or "Does not apply: Not Applicable and a Compliance Exception" when every obligation is Not applicable), "Not sure: Compliant and a Project, revisit later". Without an explicit choice, keep Compliant and a Project.
+- Intent is asked, never inferred. Before the batch summary, if any requirement in the batch has Not applicable obligations or obligations the user said the company does not do, ask one intent question listing each candidate (requirement, obligations, what the records and answers say), with options per candidate: "Close the gap: Compliant and a Project (recommended)", "Accept the gap: Not Compliant and a Compliance Exception" and "Does not apply: Not Applicable and a Compliance Exception", "Not sure: Compliant and a Project, revisit later". Without an explicit choice, keep Compliant and a Project.
 - When only some obligations are Not applicable, no exception: record each in the Description as "Not applicable: <obligation>: <reason>" and score on the rest.
 - Projects: one Project per practice to set up or change (for example screening, the employment contract, the disciplinary process), so one person can finish it; link it to every requirement that practice affects. Do not merge different practices into one Project only because they share an owner group. Practices that one person changes in the same document are one practice: for example the employment contract, the confidentiality agreement and the duties after departure are all updated in the employment documents, so they are one Project linked to every requirement they affect. Check existing Projects first and propose extending one instead of duplicating it. Each Project states the problem (which obligations of which requirements and why), a suggested fix sized to the company and based only on the records and answers, the records to update when done (for "done in practice, not documented": "Document <practice> in <Policy or Internal Control>"), and 2 to 5 tasks. Proposed defaults: owner group (groups rule), start date today, deadline 4 months from today, status "Ongoing". Never propose budgets or specific products.
 - Compliance Exceptions: requirement, obligations covered, reason, GRC Contact and Requester Contact (groups rule), expiration one year from today. Link the requirement through the exception's own Related Compliance Items field.
