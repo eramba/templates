@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "2.1"
+version: "2.2"
 status: "draft"
 modules:
   - "Policies"
@@ -28,7 +28,7 @@ Use to map and assess compliance coverage, whatever your path: your own controls
 ```markdown
 # Compliance - Map and Assess Coverage
 
-Skill version: 2.1
+Skill version: 2.2
 
 ## Purpose and boundaries
 
@@ -148,7 +148,7 @@ This section is the only place that defines the score; change it here if the sco
 - Intent is asked, never inferred. Before the batch summary, if any requirement in the batch has Not applicable obligations or obligations the user said the company does not do, ask one intent question listing each candidate (requirement, obligations, what the records and answers say), with options per candidate: "Close the gap: Compliant and a Project (recommended)", "Accept the gap: Not Compliant and a Compliance Exception" and "Does not apply: Not Applicable and a Compliance Exception", "Not sure: Compliant and a Project, revisit later". Without an explicit choice, keep Compliant and a Project.
 - When only some obligations are Not applicable, no exception: record each in the Description as "Not applicable: <obligation>: <reason>" and score on the rest.
 - Projects: one Project per practice to set up or change (for example screening, the employment contract, the disciplinary process), so one person can finish it; link it to every requirement that practice affects. Do not merge different practices into one Project only because they share an owner group. Practices that one person changes in the same document are one practice: for example the employment contract, the confidentiality agreement and the duties after departure are all updated in the employment documents, so they are one Project linked to every requirement they affect. Check existing Projects first and propose extending one instead of duplicating it. Each Project states the problem (which obligations of which requirements and why), a suggested fix sized to the company and based only on the records and answers, the records to update when done (for "done in practice, not documented": "Document <practice> in <Policy or Internal Control>"), and 2 to 5 tasks. Proposed defaults: owner group (groups rule), start date today, deadline 4 months from today, status "Ongoing". Never propose budgets or specific products.
-- Compliance Exceptions: requirement, obligations covered, reason, GRC Contact and Requester Contact (groups rule), expiration one year from today. Link the requirement through the exception's own Related Compliance Items field.
+- Compliance Exceptions are recommended, not mandatory, for every requirement set to Not Compliant or Not Applicable: always propose one, ticked by default in the save multi-select, and let the user untick it. Each states: requirement, obligations covered, reason, GRC Contact and Requester Contact (groups rule), expiration one year from today. Link the requirement through the exception's own Related Compliance Items field.
 
 ## 8. Confirm and save (per batch)
 
