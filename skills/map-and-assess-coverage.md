@@ -1,6 +1,6 @@
 ---
 author: "kisero"
-version: "2.3"
+version: "2.4"
 status: "draft"
 modules:
   - "Policies"
@@ -28,7 +28,7 @@ Use to map and assess compliance coverage, whatever your path: your own controls
 ```markdown
 # Compliance - Map and Assess Coverage
 
-Skill version: 2.3
+Skill version: 2.4
 
 ## Purpose and boundaries
 
@@ -90,6 +90,7 @@ When records in scope carry a "Template adjustment record" comment, read those c
 - `[GAP]` and `[WEAKENED]` lines, including "unconfirmed" ones, make the matching obligations Not met with the reported reason. `intended: no` goes to the intent question (section 7); `intended: yes` or `unknown` leads to a Project without asking.
 - `[UPDATED]` lines are evidence for Met. `[NOT RELEVANT]` sections (for example a payment card section) make their obligations Not applicable with that reason.
 - Never ask again about a subject these lines cover, or about a point already answered in an earlier assessment's Description.
+- Before every question in sections 5 and 7, search these lines and earlier Descriptions for its subject first. If the answer is there, do not ask: show it as "Already recorded: <quoted line>" in the requirement's result and continue. This rule wins over every "always ask" rule in this skill.
 
 ## 3. Company basics (one question)
 
@@ -121,9 +122,9 @@ Use only the requirement statement: the description text before any "Additional 
    - Not met: no record states it, a record states less than the requirement (for example a longer interval), or it is only planned.
    - Not applicable: it cannot apply to the company, with a concrete reason the user confirmed (for example "no paper records"). "We do not want to do it" is not Not applicable; it is Not met and goes to the intent question.
    - Unknown: no record addresses it, or the records contradict each other.
-4. Ask only about Unknown obligations, one broad question per requirement first, as a numbered draft: "Nothing in your records says how <the obligation in plain words>. Here is what I will record; correct any line: 1) <obligation>: Not met, no record ... Options: 1) Correct as written, 2) We do this: tell me how, 3) Not sure". If two records contradict each other, quote both and ask which one is right. Budget: at most one question per requirement on average in the batch, at most 3 for any one requirement.
+4. Ask only about Unknown obligations that the adjustment comments and earlier Descriptions don't answer, one broad question per requirement first, as a numbered draft: "Nothing in your records says how <the obligation in plain words>. Here is what I will record; correct any line: 1) <obligation>: Not met, no record ... Options: 1) Correct as written, 2) We do this: tell me how, 3) Not sure". If two records contradict each other, quote both and ask which one is right. Budget: at most one question per requirement on average in the batch, at most 3 for any one requirement.
 5. If the user says the company does something that no record states, do not edit any record. Classify the obligation as Not met with the reason "done in practice, not documented in <record or 'any record'>", and propose documenting it (section 7). Reuse that answer for every later requirement it covers.
-6. Before proposing 0% for a requirement (no candidate record at all), always ask one question first: "I found nothing in your controls or policies for <requirement in plain words>. Which is true? 1) We do it, but it is not written down, 2) We do it and it is written in a document not in eramba, 3) We don't do it, 4) It does not apply to us: tell me why, 5) Not sure". Never score 0% without this answer.
+6. Before proposing 0% for a requirement (no candidate record at all), always ask one question first: "I found nothing in your controls or policies for <requirement in plain words>. Which is true? 1) We do it, but it is not written down, 2) We do it and it is written in a document not in eramba, 3) We don't do it, 4) It does not apply to us: tell me why, 5) Not sure". Never score 0% without this answer, unless a `[GAP]` line, a "not performed" or "not in place" statement in the adjustment comments, or an earlier assessment's Description already says it is not done: then skip the question, quote that line as "Already recorded", and use it as answer 3 (or as the intent already recorded).
 7. Standards: an obligation to keep a register, plan, inventory or log, or to apply settings, is Met only when the linked Standard is adjusted (or the organization's own) and its text or adjustment record shows the record is kept or the settings applied. When a Standard says the record is kept in an eramba module, list that module's items (`list_section_items`): Met when items exist with the fields the Standard names filled and reviews within its frequency; an empty module is Not met ("record not kept"). Never read risk modules. A Standard value weaker than the requirement (for example a 90-day deadline against 30 days) is Not met; name both values.
 8. eramba defaults are stated, not asked: corrective actions and improvements are tracked in Projects; policy storage, approval, distribution and review are in Policies; recording which controls apply and why is met by the Compliance Analysis items this skill writes.
 9. If an obligation is only partly met, classify it Not met with the missing part as the reason. Never split an obligation after step 1: the obligation list stays as counted there. No half scores.
